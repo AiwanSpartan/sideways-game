@@ -11,45 +11,25 @@ const CARS = [
   {"id": "titan", "name": "Launch Control", "kind": "Supercar", "perk": "Better off-road and on ice.", "bars": [0.95, 1.0, 0.6, 0.35, 0.8, 0.8]},
 ];
 const STATS = ["Speed", "Acceleration", "Handling", "Drift", "Off-road", "Weight"];
-const MODES = {
-  race: { img: ["hero", "canyon", "neon", "aurora"], alt: "Racing", points: ["3 tracks, 3 laps", "2 to 8 online, or vs computer", "Items, drifting, fuel stops"] },
-  tag: { img: ["town"], alt: "The seaside town for tag", points: ["Classic, Infection, Hot Bomb", "Open mountain town with tunnels", "Portals and power-ups"] },
-  taxi: { img: ["taxi"], alt: "Driving a taxi past pedestrians", points: ["Pick people up, drop them off", "Lights, limits, keep left", "Set around Blanchardstown, Dublin"] },
-};
-
 const $ = id => document.getElementById(id);
 const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 const press = (box, chosen) => { for (const b of box.children) b.setAttribute("aria-pressed", b === chosen); };
 
-// Modes
-function showMode(key, button) {
-  const mode = MODES[key];
-  press($("modes"), button);
-  const show = name => { $("shot").src = `img/${name}.jpg`; $("shot").alt = mode.alt; };
-  show(mode.img[0]);
-  $("thumbs").replaceChildren(...(mode.img.length > 1 ? mode.img : []).map(name => {
-    const b = el("button");
-    b.type = "button";
-    b.setAttribute("aria-label", `Picture: ${name}`);
-    b.style.backgroundImage = `url(img/${name}.jpg)`;
-    b.addEventListener("click", () => { show(name); press($("thumbs"), b); });
-    return b;
-  }));
-  if ($("thumbs").firstChild) press($("thumbs"), $("thumbs").firstChild);
-  $("points").replaceChildren(...mode.points.map(p => el("li", p)));
-}
-for (const b of $("modes").children) b.addEventListener("click", () => showMode(b.dataset.mode, b));
-showMode("race", $("modes").firstElementChild);
-
-// Car picker
-function showCar(car, button) {
-  press($("cars"), button);
-  $("car-img").src = `img/cars/${car.id}.webp`;
-  $("car-img").alt = car.name;
+// Garage
+let current = 0;
+function showCar(i) {
+  current = (i + CARS.length) % CARS.length;
+  const car = CARS[current], img = $("car-img");
+  press($("cars"), $("cars").children[current]);
+  img.src = `img/cars/${car.id}.webp`;
+  img.alt = car.name;
+  img.classList.remove("drive-in");
+  void img.offsetWidth; // restarts the animation
+  img.classList.add("drive-in");
   $("car-name").textContent = car.name;
   $("car-kind").textContent = car.kind;
   $("car-perk").textContent = car.perk;
-  car.bars.forEach((v, i) => { $("stats").children[i].lastChild.firstChild.style.width = `${v * 100}%`; });
+  car.bars.forEach((v, n) => { $("stats").children[n].lastChild.firstChild.style.width = `${v * 100}%`; });
 }
 for (const name of STATS) {
   const row = el("div"), track = el("span");
@@ -57,13 +37,30 @@ for (const name of STATS) {
   row.append(el("b", name), track);
   $("stats").append(row);
 }
-for (const car of CARS) {
-  const b = el("button", car.name);
+CARS.forEach((car, i) => {
+  const b = el("button"), img = el("img");
   b.type = "button";
-  b.addEventListener("click", () => showCar(car, b));
+  b.setAttribute("aria-label", car.name);
+  img.src = `img/cars/${car.id}.webp`;
+  img.alt = "";
+  b.append(img);
+  b.addEventListener("click", () => showCar(i));
   $("cars").append(b);
-}
-showCar(CARS[0], $("cars").firstElementChild);
+});
+$("prev").addEventListener("click", () => showCar(current - 1));
+$("next").addEventListener("click", () => showCar(current + 1));
+showCar(0);
+
+// Sections slide up as you reach them; the top bar appears after the hero.
+const seen = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+}, { threshold: 0.15 });
+document.documentElement.classList.add("js");
+for (const node of document.querySelectorAll(".reveal")) seen.observe(node);
+const nav = () => $("nav").classList.toggle("solid", scrollY > innerHeight * 0.6);
+addEventListener("scroll", nav, { passive: true });
+nav();
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector("video").pause();
 
 // Controls: click a key, or press it on your keyboard.
 const keys = [...document.querySelectorAll("[data-action]")];
@@ -86,8 +83,8 @@ fetch("https://api.github.com/repos/AiwanSpartan/sideways-game/releases/latest")
   .then(r => r.ok ? r.json() : null)
   .then(release => {
     if (!release) return;
-    document.querySelector("[data-download]").hidden = false;
-    document.querySelector("[data-soon]").hidden = true;
+    for (const a of document.querySelectorAll("[data-download]")) a.hidden = false;
+    for (const s of document.querySelectorAll("[data-soon]")) s.hidden = true;
     document.querySelector("[data-version]").textContent = `Free for Windows 10 and 11. Latest: ${release.tag_name}`;
   })
   .catch(() => {});

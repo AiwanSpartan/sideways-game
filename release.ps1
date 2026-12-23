@@ -15,7 +15,7 @@ if (Test-Path $setup) { Remove-Item $setup -Force }
 New-Item -ItemType Directory $build | Out-Null
 
 $preset = Join-Path $Game "export_presets.cfg"
-if (-not (Test-Path $preset)) { Copy-Item "$PSScriptRoot\installer\export_presets.cfg" $preset }
+Copy-Item "$PSScriptRoot\installer\export_presets.cfg" $preset -Force
 
 & $Godot --headless --path $Game --export-release "Windows Desktop" "$build\SIDEWAYS.exe" | Out-Host
 if (-not (Test-Path "$build\SIDEWAYS.exe") -or -not (Test-Path "$build\SIDEWAYS.pck")) { throw "Godot export failed" }

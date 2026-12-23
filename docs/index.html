@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIDEWAYS - a free racing game for Windows</title>
-<meta name="description" content="Free racing game for Windows: three tracks, eight cars, items, tag mode and online play with friends.">
+<meta name="description" content="Free racing game for Windows: race, play tag or drive a taxi, on your own or online with friends.">
 <meta property="og:title" content="SIDEWAYS">
 <meta property="og:image" content="https://aiwanspartan.github.io/sideways-game/img/hero.jpg">
 <link rel="icon" href="img/icon.svg">
@@ -12,42 +12,65 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
-  <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
-  <p>Drift it. Gear it. Race your friends.</p>
-  <a class="button" data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download for Windows</a>
-  <span class="button off" data-soon>Download coming soon</span>
-  <small data-version>Free for Windows 10 and 11.</small>
+<nav id="nav">
+  <a class="brand" href="#top"><img src="img/logo.svg" alt="SIDEWAYS"></a>
+  <div><a href="#modes">Modes</a><a href="#garage">Cars</a><a href="#tracks">Tracks</a><a href="#controls">Controls</a></div>
+  <a class="btn small" href="#download">Download</a>
+</nav>
+
+<header class="hero" id="top">
+  <video autoplay muted loop playsinline poster="img/hero.jpg" aria-hidden="true"><source src="img/hero.mp4" type="video/mp4"></video>
+  <div class="hero-text">
+    <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
+    <p>Race. Drift. Play with your mates.</p>
+    <div class="actions"><a class="btn " data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><span class="btn off " data-soon>Coming soon</span><a class="btn ghost" href="#modes">See the game</a></div>
+    <small data-version>Free for Windows 10 and 11</small>
+  </div>
 </header>
 
-<main>
-<section>
-  <div class="tabs" id="modes">
-    <button type="button" data-mode="race">Race</button>
-    <button type="button" data-mode="tag">Tag</button>
-    <button type="button" data-mode="taxi">Taxi</button>
-  </div>
-  <img id="shot" src="img/hero.jpg" alt="Racing" width="1600" height="900">
-  <div id="thumbs"></div>
-  <ul class="chips" id="points"></ul>
+<ul class="numbers">
+  <li><b>3</b>game modes</li><li><b>8</b>cars</li><li><b>3</b>race tracks</li><li><b>2-8</b>players online</li>
+</ul>
+
+<section id="modes">
+  <h2>Three ways to play</h2>
+  <article class="feature reveal">
+    <div class="pic"><img id="race-pic" src="img/canyon.jpg" alt="Three laps, no mercy" width="960" height="540" loading="lazy"></div>
+    <div class="copy"><p class="eyebrow">Race</p><h3>Three laps, no mercy</h3><p>Manual gears, handbrake drifts, items and fuel stops.</p><ul><li>Online or against the computer</li><li>Shortcuts, hills and tunnels</li></ul></div>
+  </article>
+  <article class="feature reveal">
+    <div class="pic"><img id="tag-pic" src="img/town.jpg" alt="Run or hunt" width="960" height="540" loading="lazy"></div>
+    <div class="copy"><p class="eyebrow">Tag</p><h3>Run or hunt</h3><p>A seaside mountain town to hide in, jump over and tunnel under.</p><ul><li>Classic, Infection, Hot Bomb</li><li>Portals and power-ups</li></ul></div>
+  </article>
+  <article class="feature reveal">
+    <div class="pic"><img id="taxi-pic" src="img/taxi.jpg" alt="Dublin fares" width="960" height="540" loading="lazy"></div>
+    <div class="copy"><p class="eyebrow">Taxi</p><h3>Dublin fares</h3><p>Pick people up around Blanchardstown and get them there, fast but legal.</p><ul><li>Traffic lights and speed limits</li><li>Better driving, better rating</li></ul></div>
+  </article>
 </section>
 
-<section>
-  <h2>Pick your car</h2>
-  <div class="picker">
-    <div class="stage">
-      <img id="car-img" alt="" width="520" height="260">
-      <h3 id="car-name"></h3>
-      <p><span id="car-kind"></span>. <b id="car-perk"></b></p>
+<section id="garage">
+  <h2>The garage</h2>
+  <div class="showroom reveal">
+    <p class="ghost-name" id="car-name" aria-live="polite"></p>
+    <button type="button" class="arrow" id="prev" aria-label="Previous car">&#8249;</button>
+    <img id="car-img" alt="" width="1040" height="520">
+    <button type="button" class="arrow" id="next" aria-label="Next car">&#8250;</button>
+    <div class="info">
+      <p><span id="car-kind"></span><b id="car-perk"></b></p>
+      <div id="stats"></div>
     </div>
-    <div id="stats"></div>
   </div>
-  <div class="tabs" id="cars"></div>
+  <div id="cars"></div>
 </section>
 
-<section>
+<section id="tracks">
+  <h2>Tracks</h2>
+  <div class="cards"><figure class="card reveal"><img src="img/neon.jpg" alt="Neon Harbour" width="960" height="540" loading="lazy"><figcaption><b>Neon Harbour</b>Rain, neon and a night-time dockside.</figcaption></figure><figure class="card reveal"><img src="img/canyon2.jpg" alt="Sunset Canyon" width="960" height="540" loading="lazy"><figcaption><b>Sunset Canyon</b>Red rock, long bends and drop-offs.</figcaption></figure><figure class="card reveal"><img src="img/aurora.jpg" alt="Aurora Peak" width="960" height="540" loading="lazy"><figcaption><b>Aurora Peak</b>Snow, ice and a mountain climb.</figcaption></figure></div>
+</section>
+
+<section id="controls">
   <h2>Controls</h2>
-  <p>Press a key, or tap one. <strong id="action" aria-live="polite"></strong></p>
+  <p class="dim">Press a key, or tap one. <strong id="action" aria-live="polite"></strong></p>
   <div id="keyboard">
     <div><button type="button" class="key " data-code="Escape" data-action="Pause">Esc</button><button type="button" class="key " data-code="KeyW" data-action="Accelerate">W</button><button type="button" class="key " data-code="KeyE" data-action="Use item">E</button><button type="button" class="key " data-code="KeyR" data-action="Reset car">R</button></div>
     <div><button type="button" class="key " data-code="KeyA" data-action="Steer left">A</button><button type="button" class="key " data-code="KeyS" data-action="Brake">S</button><button type="button" class="key " data-code="KeyD" data-action="Steer right">D</button><button type="button" class="key " data-code="KeyJ" data-action="Gear down">J</button><button type="button" class="key " data-code="KeyK" data-action="Gear up">K</button></div>
@@ -56,16 +79,16 @@
   </div>
 </section>
 
-<section>
-  <h2>Install</h2>
-  <ol class="steps">
-    <li>Download and open <b>SIDEWAYS-Setup.exe</b>.</li>
-    <li>If Windows warns you, click <b>More info</b>, then <b>Run anyway</b>. The installer isn't signed.</li>
-    <li>Play from your desktop.</li>
+<section id="download" class="final reveal">
+  <img src="img/logo.svg" alt="SIDEWAYS">
+  <div class="actions"><a class="btn " data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><span class="btn off " data-soon>Coming soon</span></div>
+  <ol>
+    <li><b>1</b>Open SIDEWAYS-Setup.exe</li>
+    <li><b>2</b>If Windows warns you: More info, then Run anyway</li>
+    <li><b>3</b>Play from your desktop</li>
   </ol>
   <p class="dim">Needs a graphics card with Vulkan or Direct3D 12.</p>
 </section>
-</main>
 
 <footer>Made with Godot. <a href="credits.html">Credits and licences</a></footer>
 <script src="site.js"></script>
