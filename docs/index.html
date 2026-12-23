@@ -7,67 +7,63 @@
 <meta name="description" content="Free racing game for Windows: three tracks, eight cars, items, tag mode and online play with friends.">
 <meta property="og:title" content="SIDEWAYS">
 <meta property="og:image" content="https://aiwanspartan.github.io/sideways-game/img/hero.jpg">
+<link rel="icon" href="img/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
-  <h1>SIDEWAYS</h1>
-  <p>Drift it, gear it, fuel it. Race your friends online.</p>
+  <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
+  <p>Drift it. Gear it. Race your friends.</p>
   <a class="button" data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download for Windows</a>
   <span class="button off" data-soon>Download coming soon</span>
-  <small data-version>Free. Windows 10 or 11.</small>
+  <small data-version>Free for Windows 10 and 11.</small>
 </header>
 
 <main>
 <section>
-  <h2>What's in it</h2>
-  <ul class="grid">
-    <li><b>Online with friends</b>2 to 8 players. Share a room code and go.</li>
-    <li><b>Or on your own</b>Race up to 7 computer drivers.</li>
-    <li><b>Three tracks</b>Neon Harbour, Sunset Canyon and Aurora Peak. Tight corners, hills, tunnels, shortcuts.</li>
-    <li><b>Manual gears</b>The wrong gear costs you. Automatic is in settings.</li>
-    <li><b>Fuel stops</b>Run low, pull in and choose how much to put in.</li>
-    <li><b>Tag mode</b>Classic, Infection and Hot Bomb in an open mountain town.</li>
-  </ul>
-</section>
-
-<section>
-  <h2>Pictures</h2>
-  <div class="shots">
-    <img src="img/canyon.jpg" alt="Three cars side by side in a desert canyon" loading="lazy">
-    <img src="img/neon.jpg" alt="Night race on a wet harbour road" loading="lazy">
-    <img src="img/aurora.jpg" alt="Racing on the mountain track" loading="lazy">
-    <img src="img/canyon2.jpg" alt="Cars drifting through a canyon bend" loading="lazy">
-    <img src="img/town.jpg" alt="The seaside town used for tag mode" loading="lazy">
+  <div class="tabs" id="modes">
+    <button type="button" data-mode="race">Race</button>
+    <button type="button" data-mode="tag">Tag</button>
+    <button type="button" data-mode="taxi">Taxi</button>
   </div>
+  <img id="shot" src="img/hero.jpg" alt="Racing" width="1600" height="900">
+  <div id="thumbs"></div>
+  <ul class="chips" id="points"></ul>
 </section>
 
 <section>
-  <h2>Eight cars</h2>
-  <ul class="grid" id="cars"></ul>
+  <h2>Pick your car</h2>
+  <div class="picker">
+    <div class="stage">
+      <img id="car-img" alt="" width="520" height="260">
+      <h3 id="car-name"></h3>
+      <p><span id="car-kind"></span>. <b id="car-perk"></b></p>
+    </div>
+    <div id="stats"></div>
+  </div>
+  <div class="tabs" id="cars"></div>
 </section>
 
 <section>
   <h2>Controls</h2>
-  <table>
-    <tr><th>Drive and steer</th><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</td></tr>
-    <tr><th>Brake</th><td><kbd>S</kbd>, <kbd>Down</kbd> or <kbd>Shift</kbd></td></tr>
-    <tr><th>Handbrake drift</th><td><kbd>Space</kbd></td></tr>
-    <tr><th>Gear up / down</th><td><kbd>K</kbd> or <kbd>X</kbd> / <kbd>J</kbd> or <kbd>Z</kbd></td></tr>
-    <tr><th>Use item</th><td><kbd>E</kbd></td></tr>
-    <tr><th>Reset car</th><td><kbd>R</kbd></td></tr>
-    <tr><th>Pause</th><td><kbd>Esc</kbd></td></tr>
-  </table>
+  <p>Press a key, or tap one. <strong id="action" aria-live="polite"></strong></p>
+  <div id="keyboard">
+    <div><button type="button" class="key " data-code="Escape" data-action="Pause">Esc</button><button type="button" class="key " data-code="KeyW" data-action="Accelerate">W</button><button type="button" class="key " data-code="KeyE" data-action="Use item">E</button><button type="button" class="key " data-code="KeyR" data-action="Reset car">R</button></div>
+    <div><button type="button" class="key " data-code="KeyA" data-action="Steer left">A</button><button type="button" class="key " data-code="KeyS" data-action="Brake">S</button><button type="button" class="key " data-code="KeyD" data-action="Steer right">D</button><button type="button" class="key " data-code="KeyJ" data-action="Gear down">J</button><button type="button" class="key " data-code="KeyK" data-action="Gear up">K</button></div>
+    <div><button type="button" class="key wide" data-code="ShiftLeft ShiftRight" data-action="Brake">Shift</button><button type="button" class="key " data-code="KeyZ" data-action="Gear down">Z</button><button type="button" class="key " data-code="KeyX" data-action="Gear up">X</button><button type="button" class="key space" data-code="Space" data-action="Handbrake drift">Space</button></div>
+    <div><button type="button" class="key " data-code="ArrowLeft" data-action="Steer left">&#8592;</button><button type="button" class="key " data-code="ArrowUp" data-action="Accelerate">&#8593;</button><button type="button" class="key " data-code="ArrowDown" data-action="Brake">&#8595;</button><button type="button" class="key " data-code="ArrowRight" data-action="Steer right">&#8594;</button></div>
+  </div>
 </section>
 
 <section>
-  <h2>Installing</h2>
-  <ol>
-    <li>Download <b>SIDEWAYS-Setup.exe</b> and open it.</li>
-    <li>Windows may say "Windows protected your PC" because the installer isn't signed. Click <b>More info</b>, then <b>Run anyway</b>.</li>
-    <li>Start SIDEWAYS from your desktop. You can remove it any time in Windows Settings, under Apps.</li>
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>Download and open <b>SIDEWAYS-Setup.exe</b>.</li>
+    <li>If Windows warns you, click <b>More info</b>, then <b>Run anyway</b>. The installer isn't signed.</li>
+    <li>Play from your desktop.</li>
   </ol>
-  <p>You need a graphics card that supports Vulkan or Direct3D 12. Most from the last several years do.</p>
+  <p class="dim">Needs a graphics card with Vulkan or Direct3D 12.</p>
 </section>
 </main>
 

@@ -7,4 +7,3 @@ A free racing game for Windows, made with Godot.
 
 The game's source is not in this repository, and `project.godot` must never be added: it holds private keys.
 
-When taxi mode ships, add "Map data © OpenStreetMap contributors" to `docs/credits.html`.

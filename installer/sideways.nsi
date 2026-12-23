@@ -2,6 +2,8 @@
 ; makensis /DVERSION=1.0.0 /DSOURCE=<export folder> /DOUTFILE=<setup.exe> sideways.nsi
 Unicode true
 !include "MUI2.nsh"
+!define MUI_ICON "${__FILEDIR__}\icon.ico"
+!define MUI_UNICON "${__FILEDIR__}\icon.ico"
 
 Name "SIDEWAYS"
 OutFile "${OUTFILE}"
