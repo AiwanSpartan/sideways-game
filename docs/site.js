@@ -1,23 +1,40 @@
 const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Sections slide up as you reach them; the top bar appears after the hero.
+// Hero slideshow
+const slides = [...document.querySelectorAll(".slides img")];
+let current = 0, timer;
+function show(i) {
+  current = i % slides.length;
+  slides.forEach((s, n) => s.classList.toggle("on", n === current));
+  [...$("dots").children].forEach((d, n) => d.setAttribute("aria-pressed", n === current));
+  clearTimeout(timer);
+  if (!calm) timer = setTimeout(() => show(current + 1), 5000);
+}
+slides.forEach((_, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", `Picture ${i + 1}`);
+  b.addEventListener("click", () => show(i));
+  $("dots").append(b);
+});
+show(0);
+
+// Sections slide up as you reach them; the top bar and progress line follow the scroll.
 const seen = new IntersectionObserver(entries => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
 }, { threshold: 0.15 });
 document.documentElement.classList.add("js");
 for (const node of document.querySelectorAll(".reveal")) seen.observe(node);
-const nav = () => $("nav").classList.toggle("solid", scrollY > innerHeight * 0.6);
-addEventListener("scroll", nav, { passive: true });
-nav();
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector("video").pause();
+function scrolled() {
+  $("nav").classList.toggle("solid", scrollY > innerHeight * 0.6);
+  $("progress").style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight) || 0})`;
+}
+addEventListener("scroll", scrolled, { passive: true });
+scrolled();
 
-// Show the download button once a release exists.
+// Show which version the download button gives.
 fetch("https://api.github.com/repos/AiwanSpartan/sideways-game/releases/latest")
   .then(r => r.ok ? r.json() : null)
-  .then(release => {
-    if (!release) return;
-    for (const a of document.querySelectorAll("[data-download]")) a.hidden = false;
-    for (const s of document.querySelectorAll("[data-soon]")) s.hidden = true;
-    document.querySelector("[data-version]").textContent = `Free for Windows 10 and 11. Latest: ${release.tag_name}`;
-  })
+  .then(release => { if (release) document.querySelector("[data-version]").textContent = `Version ${release.tag_name.slice(1)} for Windows 10 and 11`; })
   .catch(() => {});

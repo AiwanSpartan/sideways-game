@@ -6,57 +6,88 @@
 <title>SIDEWAYS - a free racing game for Windows</title>
 <meta name="description" content="Free racing game for Windows: race, play tag or drive a taxi, on your own or online with friends.">
 <meta property="og:title" content="SIDEWAYS">
-<meta property="og:image" content="https://aiwanspartan.github.io/sideways-game/img/hero.jpg">
+<meta property="og:image" content="https://aiwanspartan.github.io/sideways-game/img/neon.jpg">
 <link rel="icon" href="img/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="progress"></div>
 <nav id="nav">
   <a class="brand" href="#top"><img src="img/logo.svg" alt="SIDEWAYS"></a>
-  <div><a href="#modes">Modes</a></div>
+  <div><a href="#modes">Modes</a><a href="#new">What's new</a><a href="#friends">Play together</a></div>
   <a class="btn small" href="#download">Download</a>
 </nav>
 
 <header class="hero" id="top">
-  <video autoplay muted loop playsinline poster="img/hero.jpg" aria-hidden="true"><source src="img/hero.mp4" type="video/mp4"></video>
-  <div class="hero-text">
-    <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
-    <p>Race. Drift. Play with your mates.</p>
-    <div class="actions"><a class="btn " data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><span class="btn off " data-soon>Coming soon</span><a class="btn ghost" href="#modes">See the game</a></div>
-    <small data-version>Free for Windows 10 and 11</small>
+  <div class="slides" aria-hidden="true">
+    <img src="img/neon.jpg" alt="" class="on"><img src="img/canyon.jpg" alt=""><img src="img/town.jpg" alt=""><img src="img/aurora.jpg" alt="">
   </div>
+  <div class="hero-text">
+    <p class="kicker">Free for Windows</p>
+    <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
+    <p class="lead">Race your mates. Hunt them down. Or just drive them home.</p>
+    <div class="actions"><a class="btn" data-download href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><a class="btn ghost" href="#modes">See the modes</a></div>
+    <small data-version>Windows 10 and 11</small>
+  </div>
+  <div class="dots" id="dots"></div>
 </header>
 
-<ul class="numbers">
-  <li><b>3</b>game modes</li><li><b>8</b>cars</li><li><b>4</b>race tracks</li><li><b>2-8</b>players online</li>
-</ul>
+<div class="marquee" aria-hidden="true"><p>Race <i></i> Drift <i></i> Tag <i></i> Taxi <i></i> Online with friends <i></i> Race <i></i> Drift <i></i> Tag <i></i> Taxi <i></i> Online with friends <i></i> </p></div>
 
-<section id="modes">
-  <h2>Three ways to play</h2>
-  <article class="feature reveal">
-    <div class="pic"><img id="race-pic" src="img/canyon.jpg" alt="Three laps, no mercy" width="960" height="540" loading="lazy"></div>
-    <div class="copy"><p class="eyebrow">Race</p><h3>Three laps, no mercy</h3><p>Manual gears, handbrake drifts, items and fuel stops.</p><ul><li>Online or against the computer</li><li>New track: Carrick Head</li><li>Shortcuts, hills and tunnels</li></ul></div>
+<main id="modes">
+  <article class="panel" style="--img:url(img/canyon.jpg)">
+    <div>
+      <p class="num">01</p>
+      <h2>Race</h2>
+      <p>Three laps, four tracks. Work the gears, throw it into corners and fire an item at whoever's in front.</p>
+      <ul><li>Manual or automatic</li><li>Handbrake drifts</li><li>Items and fuel stops</li></ul>
+    </div>
   </article>
-  <article class="feature reveal">
-    <div class="pic"><img id="tag-pic" src="img/town.jpg" alt="Run or hunt" width="960" height="540" loading="lazy"></div>
-    <div class="copy"><p class="eyebrow">Tag</p><h3>Run or hunt</h3><p>A seaside mountain town to hide in, jump over and tunnel under.</p><ul><li>Classic, Infection, Hot Bomb</li><li>Portals and power-ups</li></ul></div>
+  <article class="panel" style="--img:url(img/town.jpg)">
+    <div>
+      <p class="num">02</p>
+      <h2>Tag</h2>
+      <p>A whole seaside town to hide in. Jump the roofs, dive through tunnels and don't be the one holding the bomb.</p>
+      <ul><li>Classic</li><li>Infection</li><li>Hot Bomb</li></ul>
+    </div>
   </article>
-  <article class="feature reveal">
-    <div class="pic"><img id="taxi-pic" src="img/taxi.jpg" alt="Dublin fares" width="960" height="540" loading="lazy"></div>
-    <div class="copy"><p class="eyebrow">Taxi</p><h3>Dublin fares</h3><p>Pick people up around Blanchardstown, Tyrrelstown, Hansfield, Leixlip and Lucan. Get them there fast but legal.</p><ul><li>Traffic lights and speed limits</li><li>Race rival drivers online for fares</li><li>Rack up 12 points and the Gardaí give chase</li></ul></div>
+  <article class="panel" style="--img:url(img/taxi.jpg)">
+    <div>
+      <p class="num">03</p>
+      <h2>Taxi</h2>
+      <p>West Dublin, from Blanchardstown to Lucan. Get your fare there fast, but the Gardaí are watching.</p>
+      <ul><li>Race rivals for fares</li><li>Traffic and road rules</li><li>Garda chases</li></ul>
+    </div>
   </article>
+</main>
+
+<section id="new">
+  <h2 class="title reveal">What's <em>new</em></h2>
+  <div class="bento">
+    <div class="tile wide newtrack reveal"><span>New track</span><b>Carrick Head</b>A coast road joins the line-up.</div>
+    <figure class="tile reveal"><img src="img/canyon.jpg" alt="Racing in the canyon" loading="lazy"><figcaption><b>Sharper looks</b>Pick your graphics settings.</figcaption></figure>
+    <div class="tile soon reveal"><span>Coming soon</span><b>Day, night and weather</b>You choose the sky.</div>
+    <div class="tile soon reveal"><span>Coming soon</span><b>Solid trains</b>Don't race one to the crossing.</div>
+    <div class="tile soon reveal"><span>Coming soon</span><b>Falling trees</b>Hit one and it goes over.</div>
+    <div class="tile soon reveal"><span>Coming soon</span><b>Teleport</b>Skip across the map.</div>
+  </div>
 </section>
 
-<section id="download" class="final reveal">
-  <img src="img/logo.svg" alt="SIDEWAYS">
-  <div class="actions"><a class="btn " data-download hidden href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><span class="btn off " data-soon>Coming soon</span></div>
-  <ol>
-    <li><b>1</b>Open SIDEWAYS-Setup.exe</li>
-    <li><b>2</b>If Windows warns you: More info, then Run anyway</li>
-    <li><b>3</b>Play from your desktop</li>
+<section id="friends">
+  <h2 class="title reveal">Play <em>together</em></h2>
+  <ol class="road">
+    <li class="reveal"><b>1</b><h3>Everyone downloads</h3><p>Same version on every PC.</p></li>
+    <li class="reveal"><b>2</b><h3>One hosts</h3><p>You get a room code. Send it to the group chat.</p></li>
+    <li class="reveal"><b>3</b><h3>Race</h3><p>Up to 8 of you, computer drivers optional.</p></li>
   </ol>
-  <p class="dim">Needs a graphics card with Vulkan or Direct3D 12. Slower PC? Turn the graphics down in settings.</p>
+</section>
+
+<section id="download" class="final">
+  <img class="reveal" src="img/logo.svg" alt="SIDEWAYS">
+  <div class="actions"><a class="btn big" data-download href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a></div>
+  <p>Open the installer. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+  <p class="dim">Needs a graphics card with Vulkan or Direct3D 12.</p>
 </section>
 
 <footer>Made with Godot. <a href="credits.html">Credits and licences</a></footer>
