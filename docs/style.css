@@ -63,9 +63,11 @@ figure.tile:not(.wide) { grid-column: span 2; grid-row: span 2; }
 .tile:hover img { transform: scale(1.07); }
 figcaption { position: absolute; inset: auto 0 0; padding: 60px 22px 20px; background: linear-gradient(transparent, #0d0f12f2); }
 .tile b { display: block; font-size: 1.35rem; margin-bottom: 6px; }
-.soon { padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; color: var(--dim); background: repeating-linear-gradient(-60deg, var(--soft) 0 22px, #20242a 22px 44px); border-bottom: 4px solid var(--heat); }
-.soon b { color: var(--bone); font-size: 1.15rem; }
-.soon span { position: absolute; top: 16px; left: 18px; color: var(--heat); font-size: .7rem; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+.feat { padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; color: var(--dim); background: repeating-linear-gradient(-60deg, var(--soft) 0 22px, #20242a 22px 44px); border-bottom: 4px solid var(--heat); }
+.feat b { color: var(--bone); font-size: 1.15rem; }
+.next { margin: 48px 0 16px; font-size: 1.6rem; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.chips li { border: 1px dashed #f3f4f266; padding: 8px 18px; transform: skewX(-11deg); font-weight: 700; color: var(--dim); }
 
 /* A road runs through the three steps. */
 .road { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
@@ -90,7 +92,7 @@ main:not(#modes) { max-width: 1040px; margin: 0 auto; padding: 24px; }
   nav:not(.solid) .btn { visibility: hidden; }
   .dots { display: none; }
   .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; }
-  .soon b { font-size: .95rem; }
+  .feat b { font-size: .95rem; }
   figure.tile:not(.wide), .tile.wide { grid-column: span 2; grid-row: span 1; grid-row: span 2; }
   .road { grid-template-columns: 1fr; }
   .road::before { display: none; }
