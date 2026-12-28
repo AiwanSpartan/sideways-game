@@ -113,7 +113,7 @@ h1 img { display: block; width: 100%; height: auto; }
 .picker { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .picker button { border: 2px solid var(--soft); background: none; color: var(--bone); padding: 10px 22px; transform: skewX(-11deg); font: 800 .9rem Archivo, system-ui, sans-serif; text-transform: uppercase; cursor: pointer; }
 .picker button[aria-pressed="true"] { background: var(--heat); border-color: var(--heat); color: var(--ink); }
-@media (pointer: coarse) { .pad { display: flex; } .kmh { bottom: 76px; } #full, .cover p { display: none; } .hud canvas { width: 90px; height: 90px; } }
+@media (pointer: coarse) { .stage { height: min(72svh, 560px); min-height: 320px; } .pad { display: flex; } .kmh { bottom: 76px; } #full, .cover p { display: none; } .hud canvas { width: 90px; height: 90px; } }
 
 /* Speedometer that follows how fast you scroll. */
 #speedo { position: fixed; right: 18px; bottom: 18px; z-index: 7; width: 96px; height: 96px; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -125,8 +125,9 @@ h1 img { display: block; width: 100%; height: auto; }
 @media (max-width: 1350px) { #speedo { display: none; } }
 
 section { max-width: 1240px; margin: 0 auto; padding: 130px 24px 0; }
-.title { font-size: clamp(2.6rem, 8vw, 6rem); margin: 0 0 44px; }
+.title { font-size: clamp(2.2rem, 8vw, 6rem); margin: 0 0 44px; }
 .title em { color: var(--heat); }
+.title .word { display: inline-block; white-space: nowrap; }
 .title .ch { display: inline-block; }
 .js .title .ch { opacity: 0; transform: translateY(.7em) skewX(-30deg); transition: opacity .4s, transform .6s cubic-bezier(.2,1.5,.4,1); transition-delay: calc(var(--i) * 40ms); }
 .js .title.in .ch { opacity: 1; transform: none; }

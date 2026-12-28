@@ -27,11 +27,16 @@ for (const title of document.querySelectorAll(".title")) {
   const split = node => {
     for (const child of [...node.childNodes]) {
       if (child.nodeType !== 3) { split(child); continue; }
-      child.replaceWith(...[...child.textContent].map(ch => {
-        if (ch === " ") return document.createTextNode(" ");
-        const s = document.createElement("span");
-        s.className = "ch"; s.textContent = ch; s.ariaHidden = true; s.style.setProperty("--i", i++);
-        return s;
+      child.replaceWith(...child.textContent.split(/( )/).map(word => {
+        if (word === " ") return document.createTextNode(" ");
+        const w = document.createElement("span");
+        w.className = "word"; w.ariaHidden = true;
+        for (const ch of word) {
+          const s = document.createElement("span");
+          s.className = "ch"; s.textContent = ch; s.style.setProperty("--i", i++);
+          w.append(s);
+        }
+        return w;
       }));
     }
   };
@@ -166,6 +171,7 @@ start.addEventListener("click", async () => {
     });
     $("picker").append(b);
   });
+  stage.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   stage.focus({ preventScroll: true });
   // Sleep when it is off screen.
   new IntersectionObserver(([e]) => demo.run(e.isIntersecting), { threshold: 0.2 }).observe(stage);
