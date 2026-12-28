@@ -79,7 +79,7 @@
   <h2 class="title reveal">Drive the <em>canyon</em></h2>
   <p class="sub reveal">Three laps of Sunset Canyon against two rivals, with the game's own track, cars and sounds. A lighter version of the real thing.</p>
   <div class="stage reveal" id="stage" tabindex="0" aria-label="Driving demo">
-    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, R to restart</p><small>About 6 MB, sound on</small></div>
+    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, C for cockpit view, R to restart</p><small>About 6 MB, sound on</small></div>
     <div class="hud" id="hud" hidden>
       <div class="corner"><b id="place">1</b><span>/3</span><div>Lap <b id="lapno">1</b>/3</div></div>
       <div class="times"><b id="lap">0.00</b><span>Best <span id="best">--</span></span></div>
@@ -87,7 +87,7 @@
       <canvas id="map" width="160" height="160"></canvas>
       <div class="dial"><svg viewBox="0 0 120 120"><path class="bg" d="M25 95A50 50 0 1 1 95 95" pathLength="100"/><path class="rev" id="rev" d="M25 95A50 50 0 1 1 95 95" pathLength="100"/></svg><b id="kmh">0</b><span>km/h</span><i id="gear">1</i></div>
       <div class="big-note" id="note"></div>
-      <div class="tools"><button type="button" id="mute">Sound on</button><button type="button" id="full">Full screen</button></div>
+      <div class="tools"><button type="button" id="view">Camera</button><button type="button" id="mute">Sound on</button><button type="button" id="full">Full screen</button></div>
       <div class="pad">
         <div><button type="button" data-key="left" aria-label="Steer left">◀</button><button type="button" data-key="right" aria-label="Steer right">▶</button></div>
         <div><button type="button" data-key="drift" aria-label="Drift">Drift</button><button type="button" data-key="down" aria-label="Brake">Brake</button><button type="button" data-key="up" aria-label="Accelerate">Go</button></div>

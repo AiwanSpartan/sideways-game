@@ -269,6 +269,7 @@ export async function createDemo(box, hud, progress = () => {}) {
 
   // Cars, with the game's own models.
   const glass = new THREE.MeshStandardMaterial({ color: 0x0b1016, roughness: 0.04, metalness: 0.9, envMapIntensity: 1.6 });
+  const makeParts = () => {
   const parts = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
   parts.onBeforeCompile = s => {
     s.vertexShader = "varying float vMetal;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMetal = uv.x;");
@@ -277,6 +278,10 @@ export async function createDemo(box, hud, progress = () => {}) {
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vColor.a, 0.08, 1.0);")
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = step(0.5, vMetal);");
   };
+  return parts;
+  };
+  renderer.localClippingEnabled = true;
+  const nose = new THREE.Plane(); // in cockpit view, only your car's body ahead of the windscreen is drawn
   const blob = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 4, 32, 32, 32);
@@ -290,6 +295,7 @@ export async function createDemo(box, hud, progress = () => {}) {
       : new THREE.MeshPhysicalMaterial({ color: spec.paint, roughness: 0.35, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6 });
     const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.01, 0.01) });
     const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.45, 1.2) });
+    const parts = makeParts();
     const by = { glass, paint, parts, tail, lamp }, meshes = {};
     for (const rec of data.meshes) {
       const [node, surface] = rec.name.split(".");
@@ -319,7 +325,70 @@ export async function createDemo(box, hud, progress = () => {}) {
     shade.position.y = 0.04;
     root.add(model, shade);
     scene.add(root);
-    return { spec, root, body, wheels, tail };
+    return { spec, root, body, wheels, tail, clipped: [paint, parts, tail, lamp] };
+  }
+
+  // Inside view. The game's cars have no interiors in the pack, so this cabin is made for the web.
+  const cabin = new THREE.Group(), wheel = new THREE.Group();
+  const screen = document.createElement("canvas"); screen.width = 256; screen.height = 112;
+  const screenTex = new THREE.CanvasTexture(screen); screenTex.colorSpace = THREE.SRGBColorSpace;
+  {
+    const leather = new THREE.MeshStandardMaterial({ color: 0x17181c, roughness: 0.75, envMapIntensity: 0.35 });
+    const soft = new THREE.MeshStandardMaterial({ color: 0x25262b, roughness: 0.9, envMapIntensity: 0.3 });
+    const accent = new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.5 });
+    const add = (geo, mat, x, y, z, parent = cabin) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+    const bar = (from, to, r, mat) => {
+      const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), m = add(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 10), mat, 0, 0, 0);
+      m.position.lerpVectors(a, b, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
+    };
+    // Positions are measured from the driver's eyes. +z is forward, and the driver sits on the right (-x).
+    const dash = new THREE.Shape([[0.56, -0.62], [0.56, -0.34], [0.64, -0.29], [0.92, -0.27], [0.92, -0.62]].map(p => new THREE.Vector2(...p)));
+    add(new THREE.ExtrudeGeometry(dash, { depth: 1.66, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015 }).rotateY(-Math.PI / 2), leather, 1.19, 0, 0);
+    add(new THREE.BoxGeometry(1.66, 0.012, 0.012), accent, 0.36, -0.345, 0.55);
+    add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.4, 0.55), leather, 0, -0.29, 0.66);
+    add(new THREE.PlaneGeometry(0.25, 0.11).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: screenTex }), 0, -0.285, 0.535);
+    for (const x of [-0.46, 1.18]) bar([x, -0.3, 0.95], [x * 0.82 + 0.06, 0.34, 0.22], 0.035, leather); // windscreen pillars
+    add(new THREE.BoxGeometry(1.6, 0.07, 0.16), soft, 0.36, 0.38, 0.2);
+    add(new THREE.BoxGeometry(0.24, 0.075, 0.03), leather, 0.36, 0.26, 0.56);
+    add(new THREE.PlaneGeometry(0.22, 0.058).rotateY(Math.PI), new THREE.MeshStandardMaterial({ color: 0x8fa4b8, metalness: 1, roughness: 0.08 }), 0.36, 0.26, 0.543);
+    for (const x of [-0.5, 1.22]) add(new THREE.BoxGeometry(0.1, 0.3, 1.3), soft, x, -0.55, 0.1);
+    add(new THREE.BoxGeometry(0.26, 0.2, 0.9), soft, 0.36, -0.68, 0.2);
+    // Steering wheel
+    wheel.position.set(0, -0.35, 0.45);
+    add(new THREE.TorusGeometry(0.175, 0.022, 12, 40), soft, 0, 0, 0, wheel);
+    add(new THREE.BoxGeometry(0.33, 0.035, 0.02), leather, 0, -0.01, 0, wheel);
+    add(new THREE.BoxGeometry(0.04, 0.17, 0.02), leather, 0, -0.085, 0, wheel);
+    add(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 20).rotateX(Math.PI / 2), leather, 0, 0, 0, wheel);
+    add(new THREE.BoxGeometry(0.03, 0.012, 0.03), accent, 0, 0.175, -0.012, wheel);
+    cabin.add(wheel);
+  }
+  let inside = false, shown = -1;
+  try { inside = localStorage.getItem("sideways-camera") === "inside"; } catch {}
+  function drawScreen(kmh, g, revs) {
+    const c = screen.getContext("2d");
+    c.fillStyle = "#0b0c10"; c.fillRect(0, 0, 256, 112);
+    for (let k = 0; k < 16; k++) { c.fillStyle = k / 16 < revs ? (k > 12 ? "#ff2a1a" : "#ff5a1f") : "#2a2d33"; c.fillRect(8 + k * 15.2, 8, 11, 18); }
+    c.fillStyle = "#f3f4f2"; c.textAlign = "center"; c.font = "900 italic 62px Archivo, sans-serif"; c.fillText(kmh, 108, 92);
+    c.fillStyle = "#ff5a1f"; c.fillText(g, 218, 92);
+    screenTex.needsUpdate = true;
+  }
+  const EYES = { comet: [-0.34, 1.19, -0.05], viper: [-0.36, 1.11, 0.05], bolt: [-0.34, 1.27, -0.05] };
+  function dress() { // show the cabin in your own car, and only the bonnet and paint around it
+    cars.forEach((c, n) => {
+      const hide = inside && n === choice;
+      c.body.traverse(o => { if (o.isMesh) o.visible = !hide || o.material !== glass; });
+      for (const m of c.clipped) { m.clippingPlanes = hide ? [nose] : null; m.needsUpdate = true; }
+      // Seen at a shallow angle from the seat, a mirror-like bonnet turns white, so tone it down.
+      const paint = c.clipped[0];
+      paint.envMapIntensity = hide ? 0.35 : phone ? 1.8 : 1.6;
+      paint.roughness = hide ? 0.5 : phone ? 0.22 : 0.35;
+      paint.metalness = hide ? 0.2 : phone ? 0.45 : 0.5;
+      if (!phone) paint.clearcoat = hide ? 0.15 : 1;
+      for (const w of c.wheels) w.pivot.visible = !hide;
+    });
+    const eyes = EYES[cars[choice].spec.id];
+    cabin.position.set(...eyes); cars[choice].root.add(cabin); cabin.visible = inside;
+    camera.near = inside ? 0.06 : 0.3;
   }
 
   // The road as a line to drive along.
@@ -428,6 +497,7 @@ export async function createDemo(box, hud, progress = () => {}) {
     while (cars.length < CARS.length) cars.push(buildCar(cars.length));
     cars.forEach((c, n) => { if (n !== i) c.tail.color.setRGB(0.5, 0.01, 0.01); });
     rivals = cars.filter((_, n) => n !== i).map(c => ({ car: c, d: 0, v: 0, lane: 0, i: 0 }));
+    dress();
     reset();
   }
 
@@ -438,6 +508,7 @@ export async function createDemo(box, hud, progress = () => {}) {
   }
 
   const label = () => count <= 0 || count > 3 ? "" : count > 0.6 ? String(Math.ceil((count - 0.6) / 0.8)) : "GO";
+  const TURN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), v = new THREE.Vector3(), look = new THREE.Vector3();
   function step(dt) {
     clock.value += dt;
@@ -571,11 +642,21 @@ export async function createDemo(box, hud, progress = () => {}) {
     v.copy(me.pos).addScaledVector(look, -back); v.y += (camera.aspect < 1 ? 3.7 : 2.7) - T[where.at].y * back * 0.6;
     const intro = Math.max(0, count - 0.9) / 2.7;
     if (intro) v.addScaledVector(right, intro * 7).addScaledVector(look, intro * 9).y -= intro * 1.2;
-    camera.position.lerp(v, 1 - Math.exp(-9 * dt));
+    if (!inside) camera.position.lerp(v, 1 - Math.exp(-9 * dt));
     shake = Math.max(0, shake - dt);
     if (shake || boost) camera.position.y += (Math.random() - 0.5) * (shake * 0.5 + (boost ? 0.04 : 0));
-    camera.lookAt(me.pos.x + look.x * 5, me.pos.y + 1.1 + T[where.at].y * 3, me.pos.z + look.z * 5);
-    const fov = (camera.aspect < 1 ? 72 : 56) + speed * 0.28 + (boost ? 9 : 0);
+    if (inside) {
+      car.root.updateMatrixWorld();
+      camera.position.copy(cabin.position).applyMatrix4(car.root.matrixWorld);
+      nose.normal.set(0, 0, 1).applyQuaternion(car.root.quaternion);
+      nose.constant = -nose.normal.dot(v.set(0, 0, 0.95).applyMatrix4(car.root.matrixWorld));
+      if (shake || boost) camera.position.y += (Math.random() - 0.5) * (shake * 0.08 + (boost ? 0.006 : 0));
+      camera.quaternion.copy(car.root.quaternion).multiply(TURN);
+      wheel.rotation.z = steer * 1.9;
+      const kmh = Math.round(speed * 3.6);
+      if (kmh !== shown) drawScreen(shown = kmh, along < -0.5 ? "R" : gear, rpm);
+    } else camera.lookAt(me.pos.x + look.x * 5, me.pos.y + 1.1 + T[where.at].y * 3, me.pos.z + look.z * 5);
+    const fov = (camera.aspect < 1 ? (inside ? 80 : 72) : (inside ? 62 : 56)) + speed * (inside ? 0.18 : 0.28) + (boost ? 9 : 0);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
     sky.position.copy(camera.position);
     sun.position.copy(me.pos).addScaledVector(sunDir, 200); sun.target.position.copy(me.pos);
@@ -593,6 +674,7 @@ export async function createDemo(box, hud, progress = () => {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
+  box.classList.toggle("inside", inside);
   resize(); setCar(0); step(0.001);
   progress("Polishing the paint…");
   await Promise.all(waiting);
@@ -609,7 +691,15 @@ export async function createDemo(box, hud, progress = () => {}) {
   }
   renderer.render(scene, camera);
   return {
-    keys, reset, setCar, sound, cars: CARS.map(c => c.name),
+    keys, reset, setCar, sound,
+    camera() {
+      inside = !inside; shown = -1; dress();
+      try { localStorage.setItem("sideways-camera", inside ? "inside" : "chase"); } catch {}
+      if (!inside) camera.position.copy(me.pos).addScaledVector(T[me.i], -8).y += 3;
+      step(0.001); renderer.render(scene, camera);
+      box.classList.toggle("inside", inside);
+      return inside;
+    }, cars: CARS.map(c => c.name),
     mute(on) { muted = on; if (master) master.gain.value = on ? 0 : 0.8; },
     run(on) {
       if (on === running) return;

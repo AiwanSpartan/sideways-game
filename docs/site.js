@@ -191,6 +191,7 @@ start.addEventListener("click", async () => {
   new IntersectionObserver(([e]) => { seenNow = e.isIntersecting; awake(); }, { threshold: 0.2 }).observe(stage);
   document.addEventListener("visibilitychange", awake);
 });
+$("view").addEventListener("click", () => { demo?.camera(); stage.focus({ preventScroll: true }); });
 let quiet = false;
 $("mute").addEventListener("click", () => { quiet = !quiet; demo?.mute(quiet); $("mute").textContent = quiet ? "Sound off" : "Sound on"; });
 // Keys only reach the car while the demo has focus, so the page still scrolls normally.
@@ -198,6 +199,7 @@ for (const [type, down] of [["keydown", true], ["keyup", false]]) stage.addEvent
   if (!demo) return;
   if (e.code === "Escape") return stage.blur();
   if (e.code === "KeyR" && down) return demo.reset();
+  if (e.code === "KeyC" && down && !e.repeat) return demo.camera();
   const k = KEYS[e.code];
   if (k) { demo.keys[k] = down; e.preventDefault(); }
 });

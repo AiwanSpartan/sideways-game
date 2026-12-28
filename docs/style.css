@@ -108,6 +108,7 @@ h1 img { display: block; width: 100%; height: auto; }
 .dial svg { width: 100%; height: 100%; fill: #0d0f1270; stroke-width: 9; } .dial .bg { stroke: #f3f4f233; } .dial .rev { fill: none; stroke: var(--heat); stroke-dasharray: 100; }
 .dial b { position: absolute; inset: 50px 0 auto; font-size: 2.4rem; } .dial span { position: absolute; inset: 92px 0 auto; font-size: .65rem; color: var(--dim); }
 .dial i { position: absolute; inset: 112px 0 auto; font-size: 1.5rem; color: var(--heat); }
+.stage.inside .dial { display: none; } /* the car has its own */
 .big-note { position: absolute; inset: 30% 0 auto; text-align: center; font-size: clamp(4rem, 14vw, 8rem); color: var(--bone); } .big-note.small { font-size: clamp(1.3rem, 4vw, 2.4rem); }
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px #0009; transition: box-shadow .2s; }
 .stage.boosting::after { box-shadow: inset 0 0 140px #ff5a1fbb; }
