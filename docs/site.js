@@ -135,31 +135,42 @@ if (!calm && matchMedia("(pointer: fine)").matches) {
 
 // The driving demo. Nothing 3D is loaded until you ask for it.
 const stage = $("stage"), start = $("start");
-let demo, outline;
+let demo, outline, box2;
 const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "drift" };
-function hud(speedNow, lap, best, score, combo, pts, pos) {
-  $("kmh").textContent = speedNow;
-  $("lap").textContent = lap.toFixed(1);
-  $("best").textContent = best ? best.toFixed(1) : "--";
-  $("score").textContent = score;
-  $("combo").textContent = combo > 5 ? `+${combo}` : "";
+const clockText = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}`;
+const set = (id, value) => { const el = $(id); if (el.textContent !== String(value)) el.textContent = value; };
+function hud(d) {
+  set("kmh", d.kmh); set("gear", d.gear); set("place", d.place); set("lapno", d.lap);
+  set("lap", clockText(d.time)); set("best", d.best ? clockText(d.best) : "--");
+  set("score", d.score); set("combo", d.combo > 5 ? `+${d.combo}` : "");
+  set("note", d.finished ? `${["1st", "2nd", "3rd"][d.place - 1]} · ${clockText(d.total)} · R to go again` : d.count);
+  $("note").classList.toggle("small", d.finished);
+  $("rev").style.strokeDashoffset = 100 - d.rpm * 100;
+  stage.classList.toggle("boosting", d.boost);
   const g = $("map").getContext("2d");
-  const at = p => [(p.x + 160) * 0.42 + 6, (p.z + 80) * 0.42 + 12];
-  if (!outline) { outline = new Path2D(); pts.forEach((p, i) => outline[i ? "lineTo" : "moveTo"](...at(p))); outline.closePath(); }
-  g.clearRect(0, 0, 140, 140);
-  g.strokeStyle = "#f3f4f2"; g.lineWidth = 5; g.stroke(outline);
-  g.fillStyle = "#ff5a1f"; g.beginPath(); g.arc(...at(pos), 6, 0, 7); g.fill();
+  if (!outline) {
+    const xs = d.line.map(p => p.x), zs = d.line.map(p => p.z), x0 = Math.min(...xs), z0 = Math.min(...zs);
+    const k = 140 / Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0);
+    box2 = p => [10 + (p.x - x0) * k, 10 + (p.z - z0) * k];
+    outline = new Path2D(); d.line.forEach((p, i) => outline[i ? "lineTo" : "moveTo"](...box2(p))); outline.closePath();
+  }
+  g.clearRect(0, 0, 160, 160);
+  g.strokeStyle = "#f3f4f2"; g.lineWidth = 5; g.lineJoin = "round"; g.stroke(outline);
+  const dot = (p, colour, r) => { g.fillStyle = colour; g.beginPath(); g.arc(...box2(p), r, 0, 7); g.fill(); };
+  for (const p of d.others) dot(p, "#9aa3ad", 5);
+  dot(d.me, "#ff5a1f", 7);
 }
 start.addEventListener("click", async () => {
   start.disabled = true; start.textContent = "Loading…";
   try {
     const { createDemo } = await import("./demo.js");
-    demo = createDemo(stage, hud);
+    demo = await createDemo(stage, hud, text => { start.textContent = text; });
   } catch (err) {
     console.error(err);
-    start.textContent = "3D isn't available here";
+    start.textContent = "Couldn't load. Try again"; start.disabled = false;
     return;
   }
+  demo.sound().catch(err => console.warn(err));
   $("cover").hidden = true; $("hud").hidden = false; $("picker").hidden = false;
   demo.cars.forEach((name, i) => {
     const b = document.createElement("button");
@@ -173,9 +184,15 @@ start.addEventListener("click", async () => {
   });
   stage.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   stage.focus({ preventScroll: true });
-  // Sleep when it is off screen.
-  new IntersectionObserver(([e]) => demo.run(e.isIntersecting), { threshold: 0.2 }).observe(stage);
+  demo.run(true);
+  // Sleep when it is off screen or the tab is hidden.
+  let seenNow = true;
+  const awake = () => demo.run(seenNow && !document.hidden);
+  new IntersectionObserver(([e]) => { seenNow = e.isIntersecting; awake(); }, { threshold: 0.2 }).observe(stage);
+  document.addEventListener("visibilitychange", awake);
 });
+let quiet = false;
+$("mute").addEventListener("click", () => { quiet = !quiet; demo?.mute(quiet); $("mute").textContent = quiet ? "Sound off" : "Sound on"; });
 // Keys only reach the car while the demo has focus, so the page still scrolls normally.
 for (const [type, down] of [["keydown", true], ["keyup", false]]) stage.addEventListener(type, e => {
   if (!demo) return;
@@ -191,6 +208,7 @@ for (const b of document.querySelectorAll("[data-key]")) {
   b.addEventListener("pointerdown", set(true));
   for (const t of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(t, set(false));
 }
+$("stage").addEventListener("contextmenu", e => { if (demo) e.preventDefault(); });
 $("full").addEventListener("click", () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.());
 
 // Show which version the download button gives.
