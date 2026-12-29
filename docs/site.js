@@ -21,8 +21,11 @@ slides.forEach((_, i) => {
 show(0);
 
 // New screenshots and videos. Put the files in docs/media/ and list them here; the section stays hidden while empty.
-const trailer = "";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
-const media = [];    // ["media/burnout.mp4", "Burnout"] or ["media/luas.jpg", "The Luas"]
+const trailer = "media/promo.mp4";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
+const media = [     // .jpg or .mp4 files
+  ["media/street.jpg", "Dublin"], ["media/bridge.jpg", "Across the Liffey"], ["media/chase.jpg", "Garda chases"],
+  ["media/canyon.jpg", "Canyon"], ["media/loop.jpg", "Loops"], ["media/neon.jpg", "Neon Harbour"],
+];
 if (trailer || media.length) $("media").hidden = false;
 if (trailer) {
   const file = trailer.endsWith(".mp4");
