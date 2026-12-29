@@ -91,6 +91,8 @@ class Setup : Form {
         var tick = new System.Windows.Forms.Timer { Interval = 33 };
         tick.Tick += delegate { Measure(); Invalidate(); };
         tick.Start();
+        // /auto starts installing straight away, for trying a build.
+        if (Array.IndexOf(args, "/auto") >= 0 && page == Page.Welcome) Shown += delegate { Begin(); };
     }
 
     // ---------- art and manifest (both packed inside the exe) ----------
