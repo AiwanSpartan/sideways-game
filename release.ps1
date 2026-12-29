@@ -6,11 +6,16 @@ param(
   [Parameter(Mandatory)][string]$Version,
   [Parameter(Mandatory)][string]$Godot,
   [string]$Game = "$HOME\Documents\new-game-project",
-  [switch]$BuildOnly
+  [switch]$BuildOnly,
+  [switch]$UploadOnly   # publish what an earlier -BuildOnly run made, without building it again
 )
 $ErrorActionPreference = "Stop"
 $build = Join-Path $env:TEMP "sideways-build"
 $setup = Join-Path $env:TEMP "SIDEWAYS-Setup.exe"
+$parts = Join-Path $env:TEMP "sideways-parts"
+$repo = "AiwanSpartan/sideways-game"
+
+if (-not $UploadOnly) {
 if (Test-Path $build) { Remove-Item $build -Recurse -Force }
 if (Test-Path $setup) { Remove-Item $setup -Force }
 New-Item -ItemType Directory $build | Out-Null
@@ -22,10 +27,8 @@ Copy-Item "$PSScriptRoot\installer\export_presets.cfg" $preset -Force
 if (-not (Test-Path "$build\SIDEWAYS.exe") -or -not (Test-Path "$build\SIDEWAYS.pck")) { throw "Godot export failed" }
 
 # GitHub files must be under 2 GiB, so the game goes up in pieces and a small installer fetches them.
-$parts = Join-Path $env:TEMP "sideways-parts"
 if (Test-Path $parts) { Remove-Item $parts -Recurse -Force }
 & "$PSScriptRoot\installer\pack.ps1" -Source $build -Out $parts -Version $Version
-$repo = "AiwanSpartan/sideways-game"
 
 # The installer window (installer\Setup.cs), built with the C# compiler that comes with Windows.
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -33,6 +36,9 @@ $art = "$PSScriptRoot\installer\art"
 $packed = @("/resource:$parts\manifest.json,manifest.json") + (Get-ChildItem $art | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
 & $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll $packed "$PSScriptRoot\installer\Setup.cs" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+
+}
+if (-not (Test-Path $setup) -or (Get-Content "$parts\manifest.json" -Raw | ConvertFrom-Json).version -ne $Version) { throw "No build of $Version to upload" }
 
 if ($BuildOnly) { Write-Host "Built $setup and the pieces in $parts (not published)"; return }
 # Only the installer and the game's pieces are uploaded. The game project, with its keys file, never is.

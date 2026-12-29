@@ -455,6 +455,8 @@ class Setup : Form {
             try {
                 while (paused && !stopping) Thread.Sleep(200);
                 step = "get";
+                // /base= can also be a folder of pieces, to try a build on the PC that made it.
+                if (Directory.Exists(baseUrl)) { File.Copy(Path.Combine(baseUrl, part.name), path, true); continue; }
                 var request = (HttpWebRequest)WebRequest.Create(baseUrl + "/" + part.name);
                 request.UserAgent = "SIDEWAYS-Setup/" + version;
                 request.Timeout = 30000; request.ReadWriteTimeout = 30000;
