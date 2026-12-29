@@ -41,6 +41,6 @@ If you can’t join, check that everyone is on the same version and try a fresh 
 
 - [docs/](docs/) contains the GitHub Pages website.
 - [installer/](installer/) contains the Windows installer configuration.
-- [release.ps1](release.ps1) exports the private Godot project and packages the game with NSIS.
+- [release.ps1](release.ps1) exports the private Godot project and packages the game with the Windows C# compiler.
 
 The game source is kept separately. Never commit `project.godot` or private credentials. Before publishing, verify that the build uses only client credentials intended for distribution, test the installer and launch the game. Keep the release asset named `SIDEWAYS-Setup.exe` so the download link follows the latest release.
