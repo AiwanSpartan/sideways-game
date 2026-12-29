@@ -21,17 +21,16 @@ slides.forEach((_, i) => {
 show(0);
 
 // New screenshots and videos. Put the files in docs/media/ and list them here; the section stays hidden while empty.
-const trailer = "";  // YouTube video id
+const trailer = "";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
 const media = [];    // ["media/burnout.mp4", "Burnout"] or ["media/luas.jpg", "The Luas"]
 if (trailer || media.length) $("media").hidden = false;
 if (trailer) {
-  const frame = document.createElement("iframe");
-  frame.src = `https://www.youtube-nocookie.com/embed/${trailer}`;
-  frame.title = "SIDEWAYS trailer";
-  frame.allow = "fullscreen; picture-in-picture";
-  frame.loading = "lazy";
-  $("trailer").append(frame);
-  $("trailer").hidden = false;
+  const file = trailer.endsWith(".mp4");
+  const player = document.createElement(file ? "video" : "iframe");
+  if (file) { player.controls = player.playsInline = true; player.preload = "none"; player.poster = "media/promo.jpg"; player.src = trailer; }
+  else { player.src = `https://www.youtube-nocookie.com/embed/${trailer}`; player.title = "SIDEWAYS trailer"; player.allow = "fullscreen; picture-in-picture"; player.loading = "lazy"; }
+  $("trailer").append(player);
+  $("trailer").hidden = $("trailer-credits").hidden = false;
 }
 for (const [src, caption] of media) {
   const figure = document.createElement("figure");
