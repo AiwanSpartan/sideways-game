@@ -1,7 +1,7 @@
 # Publishes a new version. Run on the PC that has the game project:
 #   .\release.ps1 -Version 1.0.0 -Godot "C:\path\to\Godot_v4.8-stable_win64.exe"
 # The upload is big (several GB), so leave the PC on and awake.
-# Needs: Godot 4.8 with its export templates, NSIS, and the GitHub CLI (gh, signed in).
+# Needs: Godot 4.8 with its export templates, and the GitHub CLI (gh, signed in).
 param(
   [Parameter(Mandatory)][string]$Version,
   [Parameter(Mandatory)][string]$Godot,
@@ -25,11 +25,13 @@ if (-not (Test-Path "$build\SIDEWAYS.exe") -or -not (Test-Path "$build\SIDEWAYS.
 $parts = Join-Path $env:TEMP "sideways-parts"
 if (Test-Path $parts) { Remove-Item $parts -Recurse -Force }
 & "$PSScriptRoot\installer\pack.ps1" -Source $build -Out $parts -Version $Version
-$sizeKb = [long]((Get-ChildItem $build -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
 $repo = "AiwanSpartan/sideways-game"
 
-$nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
-& $nsis "/DVERSION=$Version" "/DMANIFEST=$parts\manifest.json" "/DBASE=https://github.com/$repo/releases/download/v$Version" "/DSIZE_KB=$sizeKb" "/DOUTFILE=$setup" "$PSScriptRoot\installer\sideways.nsi" | Out-Host
+# The installer window (installer\Setup.cs), built with the C# compiler that comes with Windows.
+$csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$art = "$PSScriptRoot\installer\art"
+$packed = @("/resource:$parts\manifest.json,manifest.json") + (Get-ChildItem $art | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
+& $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll $packed "$PSScriptRoot\installer\Setup.cs" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
 
 if ($BuildOnly) { Write-Host "Built $setup and the pieces in $parts (not published)"; return }
