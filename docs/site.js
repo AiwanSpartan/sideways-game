@@ -52,6 +52,8 @@ const shots = [
   ["media/shots/gardai_chase_garda_side.webp", "From the Garda side"],
   ["media/shots/taxi_beside_luas.webp", "Beside the Luas"],
   ["media/shots/race_neon_harbour_upside_down.webp", "Neon Harbour, upside down"],
+  ["media/shots/gardai_chase_from_above.webp", "Chase from above"],
+  ["media/shots/taxi_drivers_seat.webp", "From the driver's seat"],
   ["media/shots/taxi_passenger_hails.webp", "Picking up a fare"],
   ["media/shots/race_sunset_canyon_jump.webp", "Sunset Canyon"],
   ["media/shots/gardai_chase_helicopter.webp", "Eyes in the sky"],
