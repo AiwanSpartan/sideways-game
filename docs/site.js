@@ -1,37 +1,28 @@
 const $ = id => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Hero slideshow
-const slides = [...document.querySelectorAll(".slides img")];
-let current = 0, timer;
-function show(i) {
-  current = i % slides.length;
-  slides.forEach((s, n) => s.classList.toggle("on", n === current));
-  [...$("dots").children].forEach((d, n) => d.setAttribute("aria-pressed", n === current));
-  clearTimeout(timer);
-  if (!calm) timer = setTimeout(() => show(current + 1), 5000);
-}
-slides.forEach((_, i) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.setAttribute("aria-label", `Picture ${i + 1}`);
-  b.addEventListener("click", () => show(i));
-  $("dots").append(b);
+// The promo at the top: plays muted by itself, with a lighter copy for phones. One press gives it sound.
+const promo = $("promo"), sound = $("sound");
+promo.src = matchMedia("(max-width: 800px)").matches ? "media/promo-phone.mp4" : "media/promo.mp4";
+promo.muted = true;
+if (calm || navigator.connection?.saveData) promo.preload = "none";
+else promo.play().catch(() => {});  // some phones refuse; the picture and the button stay
+sound.addEventListener("click", () => {
+  promo.muted = promo.loop = false;
+  promo.controls = true;
+  promo.currentTime = 0;
+  promo.play().catch(() => {});
+  sound.hidden = true;
 });
-show(0);
+// Quiet and still once it is scrolled away.
+let heldByScroll = false;
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting && !promo.paused) { promo.pause(); heldByScroll = true; }
+  else if (e.isIntersecting && heldByScroll) { promo.play().catch(() => {}); heldByScroll = false; }
+}, { threshold: 0.2 }).observe(promo);
 
-// New screenshots and videos. Put the files in docs/media/ and list them here; the section stays hidden while empty.
-const trailer = "media/promo.mp4";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
+// More screenshots and videos for the section under "What's new": put the files in docs/media/ and list them here.
 const media = [];  // .jpg or .mp4 files
-if (trailer || media.length) $("media").hidden = false;
-if (trailer) {
-  const file = trailer.endsWith(".mp4");
-  const player = document.createElement(file ? "video" : "iframe");
-  if (file) { player.controls = player.playsInline = true; player.preload = "none"; player.poster = "media/promo.jpg"; player.src = trailer; }
-  else { player.src = `https://www.youtube-nocookie.com/embed/${trailer}`; player.title = "SIDEWAYS trailer"; player.allow = "fullscreen; picture-in-picture"; player.loading = "lazy"; }
-  $("trailer").append(player);
-  $("trailer").hidden = $("trailer-credits").hidden = false;
-}
 for (const [src, caption] of media) {
   const figure = document.createElement("figure");
   figure.className = "tile reveal";
@@ -203,13 +194,8 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// Mouse: the hero leans, tiles tilt.
+// Mouse: tiles tilt.
 if (!calm && matchMedia("(pointer: fine)").matches) {
-  const slideBox = document.querySelector(".slides");
-  document.querySelector(".hero").addEventListener("pointermove", e => {
-    slideBox.style.setProperty("--mx", `${(0.5 - e.clientX / innerWidth) * 26}px`);
-    slideBox.style.setProperty("--my", `${(0.5 - e.clientY / innerHeight) * 18}px`);
-  });
   for (const tile of document.querySelectorAll(".tile")) {
     tile.addEventListener("pointermove", e => {
       const r = tile.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
