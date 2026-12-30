@@ -49,6 +49,7 @@ class Setup : Form {
     };
 
     string version, baseUrl, dir;
+    string gameVersion;            // the release the full game's pieces belong to (older than version in an update build)
     Part update;                   // set in a small-update build: the manifest is then the version it starts from
     bool updating;                 // the game is already here, so only the update is needed
     readonly List<GameFile> files = new List<GameFile>();
@@ -76,7 +77,7 @@ class Setup : Form {
     public Setup(string[] args) {
         ReadManifest();
         dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs" + Path.DirectorySeparatorChar + "SIDEWAYS");
-        baseUrl = "https://github.com/AiwanSpartan/sideways-game/releases/download/v" + version;
+        baseUrl = "https://github.com/AiwanSpartan/sideways-game/releases/download/v" + gameVersion;
         foreach (var a in args) {
             if (a.StartsWith("/dir=")) dir = a.Substring(5);
             if (a.StartsWith("/base=")) { baseUrl = a.Substring(6); if (update != null) update.from = baseUrl; }
@@ -109,7 +110,7 @@ class Setup : Form {
     void ReadManifest() {
         var text = new StreamReader(Packed("manifest.json")).ReadToEnd();
         var json = (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(text);
-        version = (string)json["version"];
+        version = gameVersion = (string)json["version"];
         foreach (Dictionary<string, object> f in (IEnumerable)json["files"]) {
             var file = new GameFile { path = ((string)f["path"]).Replace('\\', Path.DirectorySeparatorChar), bytes = Convert.ToInt64(f["bytes"]), sha256 = (string)f["sha256"] };
             foreach (Dictionary<string, object> p in (IEnumerable)f["parts"]) {
