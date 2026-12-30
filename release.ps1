@@ -34,7 +34,7 @@ if (Test-Path $parts) { Remove-Item $parts -Recurse -Force }
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $art = "$PSScriptRoot\installer\art"
 $packed = @("/resource:$parts\manifest.json,manifest.json") + (Get-ChildItem $art | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
-& $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll $packed "$PSScriptRoot\installer\Setup.cs" | Out-Host
+& $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll $packed "$PSScriptRoot\installer\Setup.cs" "$PSScriptRoot\installer\Patch.cs" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
 
 }
