@@ -1,40 +1,28 @@
 const $ = id => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Hero slideshow
-const slides = [...document.querySelectorAll(".slides img")];
-let current = 0, timer;
-function show(i) {
-  current = i % slides.length;
-  slides.forEach((s, n) => s.classList.toggle("on", n === current));
-  [...$("dots").children].forEach((d, n) => d.setAttribute("aria-pressed", n === current));
-  clearTimeout(timer);
-  if (!calm) timer = setTimeout(() => show(current + 1), 5000);
-}
-slides.forEach((_, i) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.setAttribute("aria-label", `Picture ${i + 1}`);
-  b.addEventListener("click", () => show(i));
-  $("dots").append(b);
+// The promo at the top: plays muted by itself, with a lighter copy for phones. One press gives it sound.
+const promo = $("promo"), sound = $("sound");
+promo.src = matchMedia("(max-width: 800px)").matches ? "media/promo-phone.mp4" : "media/promo.mp4";
+promo.muted = true;
+if (calm || navigator.connection?.saveData) promo.preload = "none";
+else promo.play().catch(() => {});  // some phones refuse; the picture and the button stay
+sound.addEventListener("click", () => {
+  promo.muted = promo.loop = false;
+  promo.controls = true;
+  promo.currentTime = 0;
+  promo.play().catch(() => {});
+  sound.hidden = true;
 });
-show(0);
+// Quiet and still once it is scrolled away.
+let heldByScroll = false;
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting && !promo.paused) { promo.pause(); heldByScroll = true; }
+  else if (e.isIntersecting && heldByScroll) { promo.play().catch(() => {}); heldByScroll = false; }
+}, { threshold: 0.2 }).observe(promo);
 
-// New screenshots and videos. Put the files in docs/media/ and list them here; the section stays hidden while empty.
-const trailer = "media/promo.mp4";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
-const media = [     // .jpg or .mp4 files
-  ["media/street.jpg", "Dublin"], ["media/bridge.jpg", "Across the Liffey"], ["media/chase.jpg", "Garda chases"],
-  ["media/canyon.jpg", "Canyon"], ["media/loop.jpg", "Loops"], ["media/neon.jpg", "Neon Harbour"],
-];
-if (trailer || media.length) $("media").hidden = false;
-if (trailer) {
-  const file = trailer.endsWith(".mp4");
-  const player = document.createElement(file ? "video" : "iframe");
-  if (file) { player.controls = player.playsInline = true; player.preload = "none"; player.poster = "media/promo.jpg"; player.src = trailer; }
-  else { player.src = `https://www.youtube-nocookie.com/embed/${trailer}`; player.title = "SIDEWAYS trailer"; player.allow = "fullscreen; picture-in-picture"; player.loading = "lazy"; }
-  $("trailer").append(player);
-  $("trailer").hidden = $("trailer-credits").hidden = false;
-}
+// More screenshots and videos for the section under "What's new": put the files in docs/media/ and list them here.
+const media = [];  // .jpg or .mp4 files
 for (const [src, caption] of media) {
   const figure = document.createElement("figure");
   figure.className = "tile reveal";
@@ -47,6 +35,66 @@ for (const [src, caption] of media) {
   text.textContent = caption;
   figure.append(item, text);
   $("gallery").append(figure);
+}
+
+// Slideshow of in-game photos and cut-out cars and people. Hidden while both are empty.
+const shots = [
+  ["media/shots/gardai_night_chase_taxi.webp", "Night chase on the quays"],
+  ["media/shots/gardai_chase_garda_side.webp", "From the Garda side"],
+  ["media/shots/taxi_beside_luas.webp", "Beside the Luas"],
+  ["media/shots/race_neon_harbour_upside_down.webp", "Neon Harbour, upside down"],
+  ["media/shots/gardai_chase_from_above.webp", "Chase from above"],
+  ["media/shots/taxi_drivers_seat.webp", "From the driver's seat"],
+  ["media/shots/taxi_passenger_hails.webp", "Picking up a fare"],
+  ["media/shots/race_sunset_canyon_jump.webp", "Sunset Canyon"],
+  ["media/shots/gardai_chase_helicopter.webp", "Eyes in the sky"],
+  ["media/shots/taxi_rainy_night.webp", "Rainy night in town"],
+  ["media/shots/tag_tunnel_it.webp", "Tag: you're it"],
+  ["media/shots/race_moonbase_nine.webp", "Moonbase Nine"],
+  ["media/shots/taxi_overtakes_bus.webp", "Past the bus on the quays"],
+  ["media/shots/race_aurora_peak.webp", "Aurora Peak"],
+  ["media/shots/taxi_burnout.webp", "Burnout in the docklands"],
+  ["media/shots/race_wonder_pier_lights.webp", "Wonder Pier"],
+  ["media/shots/taxi_m50_sunset.webp", "The M50 at sunset"],
+  ["media/shots/race_ember_island_chase.webp", "Ember Island"],
+];
+const cutouts = [
+  ["media/cut/taxi_front_right.webp", "The taxi"],
+  ["media/cut/comet_front.webp", "Boxer Six"],
+  ["media/cut/viper_front.webp", "Screaming V10"],
+  ["media/cut/kite_front.webp", "Droptop"],
+  ["media/cut/bolt_front.webp", "Hot Hatch"],
+  ["media/cut/ronin_front.webp", "Countersteer"],
+  ["media/cut/havoc_front.webp", "Big Block"],
+  ["media/cut/dune_front.webp", "Twin Turbo"],
+  ["media/cut/titan_front.webp", "Launch Control"],
+  ["media/cut/garda_car_right.webp", "Garda car"],
+  ["media/cut/garda_motorbike.webp", "Garda bike"],
+  ["media/cut/bus.webp", "The bus"],
+];
+if (shots.length || cutouts.length) $("shots").hidden = false;
+const picture = ([src, caption]) => {
+  const figure = document.createElement("figure"), img = new Image(), text = document.createElement("figcaption");
+  img.src = src; img.alt = caption; img.loading = "lazy"; img.decoding = "async";
+  text.textContent = caption;
+  figure.append(img, text);
+  return figure;
+};
+$("reel").append(...shots.map(picture));
+$("cast").append(...cutouts.map(picture));
+$("reel").hidden = document.querySelector(".reel-nav").hidden = !shots.length;
+const turn = by => {
+  const reel = $("reel"), width = reel.firstElementChild.offsetWidth + 16;
+  const end = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 4;
+  reel.scrollTo({ left: by > 0 && end ? 0 : reel.scrollLeft + by * width, behavior: calm ? "auto" : "smooth" });
+};
+$("prev").addEventListener("click", () => turn(-1));
+$("next").addEventListener("click", () => turn(1));
+// The slideshow moves by itself while it is on screen and nobody is touching it.
+if (!calm && shots.length) {
+  let seen = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.5 }).observe($("reel"));
+  setInterval(() => { if (seen && !$("reel").matches(":hover, :focus-within")) turn(1); }, 4500);
 }
 
 // Headings arrive letter by letter.
@@ -146,13 +194,8 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// Mouse: the hero leans, tiles tilt.
+// Mouse: tiles tilt.
 if (!calm && matchMedia("(pointer: fine)").matches) {
-  const slideBox = document.querySelector(".slides");
-  document.querySelector(".hero").addEventListener("pointermove", e => {
-    slideBox.style.setProperty("--mx", `${(0.5 - e.clientX / innerWidth) * 26}px`);
-    slideBox.style.setProperty("--my", `${(0.5 - e.clientY / innerHeight) * 18}px`);
-  });
   for (const tile of document.querySelectorAll(".tile")) {
     tile.addEventListener("pointermove", e => {
       const r = tile.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -193,10 +236,12 @@ start.addEventListener("click", async () => {
   start.disabled = true; start.textContent = "Loading…";
   try {
     const { createDemo } = await import("./demo.js");
-    demo = await createDemo(stage, hud, text => { start.textContent = text; });
+    let steps = 0;
+    $("load").hidden = false;
+    demo = await createDemo(stage, hud, text => { start.textContent = text; $("load").style.setProperty("--done", [15, 55, 85][steps++] + "%"); });
   } catch (err) {
     console.error(err);
-    start.textContent = "Couldn't load. Try again"; start.disabled = false;
+    start.textContent = "Couldn't load. Try again"; start.disabled = false; $("load").hidden = true;
     return;
   }
   demo.sound().catch(err => console.warn(err));

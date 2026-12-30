@@ -22,17 +22,20 @@
 </nav>
 
 <header class="hero" id="top">
-  <div class="slides" aria-hidden="true">
-    <img src="img/neon.jpg" alt="" class="on"><img src="img/canyon.jpg" alt=""><img src="img/town.jpg" alt=""><img src="img/aurora.jpg" alt="">
+  <div class="screen">
+    <video id="promo" muted loop playsinline preload="metadata" poster="media/promo.jpg" aria-label="SIDEWAYS promo video"></video>
+    <button type="button" id="sound">&#9654; Watch with sound</button>
   </div>
-  <div class="hero-text">
-    <p class="kicker">Free for Windows</p>
-    <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
-    <p class="lead"><span data-type="Race your mates.|Hunt them down.|Or just drive them home.">Race your mates.</span></p>
-    <div class="actions"><a class="btn" data-download href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><a class="btn ghost" href="#demo">Drift in your browser</a></div>
-    <small data-version>Windows 10 and 11</small>
+  <div class="hero-bar">
+    <div class="hero-text">
+      <h1><img src="img/logo.svg" alt="SIDEWAYS"></h1>
+      <p class="lead"><span data-type="Race your mates.|Hunt them down.|Or just drive them home.">Race your mates.</span></p>
+    </div>
+    <div class="hero-get">
+      <div class="actions"><a class="btn" data-download href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a><a class="btn ghost" href="#demo">Drift in your browser</a></div>
+      <small data-version>Windows 10 and 11</small>
+    </div>
   </div>
-  <div class="dots" id="dots"></div>
 </header>
 
 <div class="bands" aria-hidden="true"><div class="band" data-band="1"><p>Race <i></i> Drift <i></i> Tag <i></i> Taxi <i></i> Online with friends <i></i> Race <i></i> Drift <i></i> Tag <i></i> Taxi <i></i> Online with friends <i></i> </p></div><div class="band alt" data-band="-1"><p>Handbrake <i></i> Garda chases <i></i> Photo mode <i></i> Eight players <i></i> Free <i></i> Handbrake <i></i> Garda chases <i></i> Photo mode <i></i> Eight players <i></i> Free <i></i> </p></div></div>
@@ -79,7 +82,7 @@
   <h2 class="title reveal">Drive the <em>canyon</em></h2>
   <p class="sub reveal">Three laps of Sunset Canyon against two rivals, with the game's own track, cars and sounds. A lighter version of the real thing.</p>
   <div class="stage reveal" id="stage" tabindex="0" aria-label="Driving demo">
-    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, C for cockpit view, R to restart</p><small>About 6 MB, sound on</small></div>
+    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, C for cockpit view, R to restart</p><div class="load" id="load" hidden><i></i></div><small>About 6 MB, sound on</small></div>
     <div class="hud" id="hud" hidden>
       <div class="corner"><b id="place">1</b><span>/3</span><div>Lap <b id="lapno">1</b>/3</div></div>
       <div class="times"><b id="lap">0.00</b><span>Best <span id="best">--</span></span></div>
@@ -106,15 +109,12 @@
     <div class="tile feat reveal"><b>Get out and walk</b>Leave the taxi and have a look around.</div>
     <div class="tile feat reveal"><b>Two more tracks</b>A funfair with a loop, and a moon base.</div>
     <div class="tile feat reveal"><b>Live radio</b>Real Irish stations in the car.</div>
+    <div class="tile feat reveal"><b>Buses and the Luas</b>Dublin traffic that looks like Dublin.</div>
   </div>
-  <h3 class="next reveal">Coming soon</h3>
-  <ul class="chips reveal"><li>More Dublin buses and the Luas</li></ul>
 </section>
 
-<section id="media" hidden>
-  <h2 class="title reveal">See it <em>move</em></h2>
-  <div class="video reveal" id="trailer" hidden></div>
-  <details class="dim" id="trailer-credits" hidden><summary>Trailer music and credits</summary>
+<section id="media">
+  <details class="dim" id="trailer-credits"><summary>Promo video music and credits</summary>
     <p>"Bar Brawl" and "Spring Chicken" by Bryan Teoh (FreePD, public domain / CC0), with extra guitars and drums made for this video.</p>
     <p>Map data &copy; OpenStreetMap contributors (openstreetmap.org/copyright). Contains Irish Public Sector Data (Geological Survey Ireland &amp; the Office of Public Works), CC BY 4.0. Land heights: produced using Copernicus WorldDEM-30 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
     <p>Cars, changed for the game (Sketchfab): Karol Miklas / Lionsharp Studios (CC BY-SA 4.0); AshotHovsepyan, Lexyc16, Socksthecat, SDC PERFORMANCE, Martin Trafas (CC BY 4.0).</p>
@@ -124,6 +124,13 @@
     <p>Voices: AI voices made with Google Gemini.</p>
   </details>
   <div class="gallery" id="gallery"></div>
+</section>
+
+<section id="shots" hidden>
+  <h2 class="title reveal">Caught <em>in the act</em></h2>
+  <div class="reel reveal" id="reel" tabindex="0" aria-label="Pictures from the game"></div>
+  <div class="reel-nav"><button class="btn" id="prev" type="button" aria-label="Previous picture">&#8592;</button><button class="btn" id="next" type="button" aria-label="Next picture">&#8594;</button></div>
+  <div class="cast" id="cast"></div>
 </section>
 
 <section id="friends">
@@ -140,7 +147,7 @@
   <img class="reveal" src="img/logo.svg" alt="SIDEWAYS">
   <div class="actions"><a class="btn big" data-download href="https://github.com/AiwanSpartan/sideways-game/releases/latest/download/SIDEWAYS-Setup.exe">Download free</a></div>
   <p>Open the installer. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
-  <p class="dim">Version 1.3.0. 15.1 GB download, about 18 GB free space needed.</p>
+  <p class="dim">Version 1.3.1. About 16 GB to download, or a 1 GB update if you have 1.3.0: just run the new installer. New installs need about 19 GB free. From now on the game updates itself. Everyone needs 1.3.1 to play together online.</p>
   <p class="dim">Needs 64-bit Windows and a graphics card with Vulkan or Direct3D 12.</p>
   <p class="dim"><a href="privacy.html">Play stats and privacy</a></p>
 </section>
