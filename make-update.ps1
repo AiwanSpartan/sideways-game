@@ -54,7 +54,7 @@ if (-not $UploadOnly) {
   & $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll $packed "$PSScriptRoot\installer\Setup.cs" "$PSScriptRoot\installer\Patch.cs" | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
   # What the game reads at start to see whether it is out of date (from the latest release).
-  @{ version = $Version; bytes = $made.Length; setup_bytes = (Get-Item $setup).Length; setup_sha256 = (Get-FileHash $setup -Algorithm SHA256).Hash } | ConvertTo-Json | Set-Content "$out\version.json" -Encoding ASCII
+  @{ version = $Version; name = $name; bytes = $made.Length; sha256 = (Get-FileHash $made -Algorithm SHA256).Hash; setup_bytes = (Get-Item $setup).Length; setup_sha256 = (Get-FileHash $setup -Algorithm SHA256).Hash } | ConvertTo-Json | Set-Content "$out\version.json" -Encoding ASCII
 }
 if ((Get-Content "$out\update.json" -Raw | ConvertFrom-Json).version -ne $Version -or -not (Test-Path $setup)) { throw "No build of $Version to upload" }
 if ($BuildOnly) { Write-Host "Built $setup and $out\$name (not published)"; return }

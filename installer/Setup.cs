@@ -80,6 +80,7 @@ class Setup : Form {
         foreach (var a in args) {
             if (a.StartsWith("/dir=")) dir = a.Substring(5);
             if (a.StartsWith("/base=")) { baseUrl = a.Substring(6); if (update != null) update.from = baseUrl; }
+            if (a.StartsWith("/patch=") && update != null) update.from = a.Substring(7); // where the game already put the update
             if (a == "/update") { fromGame = true; shortcut = false; }
             if (a.StartsWith("/wait=")) int.TryParse(a.Substring(6), out waitFor);
             if (a == "/uninstall") { page = Page.Remove; dir = Path.GetDirectoryName(Application.ExecutablePath); }
