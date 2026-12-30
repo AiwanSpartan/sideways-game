@@ -36,6 +36,9 @@ $art = "$PSScriptRoot\installer\art"
 $packed = @("/resource:$parts\manifest.json,manifest.json") + (Get-ChildItem $art | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
 & $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll $packed "$PSScriptRoot\installer\Setup.cs" "$PSScriptRoot\installer\Patch.cs" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+# What the game reads at start to see whether it is out of date (from the latest release).
+$whole = ((Get-Content "$parts\manifest.json" -Raw | ConvertFrom-Json).files.parts | Measure-Object bytes -Sum).Sum
+@{ version = $Version; bytes = [long]$whole; setup_bytes = (Get-Item $setup).Length; setup_sha256 = (Get-FileHash $setup -Algorithm SHA256).Hash } | ConvertTo-Json | Set-Content "$parts\version.json" -Encoding ASCII
 
 }
 if (-not (Test-Path $setup) -or (Get-Content "$parts\manifest.json" -Raw | ConvertFrom-Json).version -ne $Version) { throw "No build of $Version to upload" }
@@ -51,7 +54,7 @@ if ($missing) {
   gh release create "v$Version" --repo $repo --draft --title "SIDEWAYS $Version" --generate-notes
   if ($LASTEXITCODE -ne 0) { throw "Could not create the release" }
 }
-foreach ($file in @((Get-ChildItem $parts -Filter *.gz | Sort-Object Name).FullName) + $setup) {
+foreach ($file in @((Get-ChildItem $parts -Filter *.gz | Sort-Object Name).FullName) + "$parts\version.json" + $setup) {
   for ($try = 1; ; $try++) {
     gh release upload "v$Version" $file --repo $repo --clobber
     if ($LASTEXITCODE -eq 0) { break }

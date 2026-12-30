@@ -156,14 +156,34 @@ static class Patch {
         }
     }
 
+    // A game that took an earlier update only still lists what that update listed. So anything of 1.3.0's
+    // that it dropped has to be sent again, and so does every program file it changed.
+    static void Earlier(string patch, HashSet<string> held, HashSet<string> names) {
+        using (var packed = File.OpenRead(patch)) using (var gz = new GZipStream(packed, CompressionMode.Decompress)) using (var r = new BinaryReader(gz)) {
+            if (r.ReadString() != Magic) throw new InvalidDataException("Not an update file: " + patch);
+            r.ReadString();
+            var listed = new HashSet<string>();
+            for (int i = r.ReadInt32(); i > 0; i--) {
+                r.ReadBytes(r.ReadInt32());
+                long size = r.ReadInt64(); listed.Add(Pck.Key(r.ReadBytes(16), size)); r.ReadUInt32();
+            }
+            held.IntersectWith(listed);
+            for (int i = r.ReadInt32(); i > 0; i--) { r.ReadInt64(); r.ReadBytes(16); }
+            for (int i = r.ReadInt32(); i > 0; i--) { var name = r.ReadString(); r.ReadInt64(); r.ReadString(); if (r.ReadBoolean()) names.Add(name); }
+        }
+    }
+
     // Writes the update that turns the game folder `from` into the freshly built folder `to`.
-    public static string Make(string from, string to, string output) {
+    // `earlier` are the update files published before this one.
+    public static string Make(string from, string to, string output, params string[] earlier) {
+        var touchedNames = new HashSet<string>();
         Pck old, built;
         using (var f = File.OpenRead(Path.Combine(from, Pck.Name))) old = Pck.Read(f);
         using (var source = File.OpenRead(Path.Combine(to, Pck.Name))) {
             built = Pck.Read(source);
             var have = new HashSet<string>();
             foreach (var e in old.entries) have.Add(Pck.Key(e.md5, e.size));
+            foreach (var patch in earlier) Earlier(patch, have, touchedNames);
             var blobs = new List<Entry>();
             foreach (var e in built.entries) if (have.Add(Pck.Key(e.md5, e.size))) blobs.Add(e);
 
@@ -173,7 +193,7 @@ static class Patch {
                 var name = path.Substring(root.Length);
                 if (name == Pck.Name) continue;
                 var x = new Extra { name = name, size = new FileInfo(path).Length, sha256 = Sha(path) };
-                x.changed = !Matches(Path.Combine(from, name), x);
+                x.changed = touchedNames.Contains(name) || !Matches(Path.Combine(from, name), x);
                 extras.Add(x);
             }
 

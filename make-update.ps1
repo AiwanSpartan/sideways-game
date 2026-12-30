@@ -33,7 +33,17 @@ if (-not $UploadOnly) {
   $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
   & $csc /nologo /optimize /r:System.Core.dll "/out:$out\MakePatch.exe" "$PSScriptRoot\installer\Patch.cs" "$PSScriptRoot\installer\MakePatch.cs" | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "MakePatch build failed" }
-  & "$out\MakePatch.exe" $Base $build "$out\$name" | Out-Host
+  # Earlier updates: a file one of them changed has to be in this one too.
+  $old = "$out\earlier"
+  New-Item -ItemType Directory $old | Out-Null
+  $tags = gh release list --repo $repo --limit 100 --json tagName,isDraft | ConvertFrom-Json
+  if ($LASTEXITCODE -ne 0) { throw "Could not list the releases" }
+  foreach ($tag in $tags | Where-Object { -not $_.isDraft -and $_.tagName -ne "v$Version" -and [version]$_.tagName.TrimStart("v") -gt [version]"1.3.0" }) {
+    gh release download $tag.tagName --repo $repo --pattern "update-*.bin" --dir $old
+    if ($LASTEXITCODE -ne 0) { throw "Could not get the update of $($tag.tagName)" }
+  }
+  $earlier = @(Get-ChildItem $old -Filter "update-*.bin" | ForEach-Object { $_.FullName })
+  & "$out\MakePatch.exe" $Base $build "$out\$name" $earlier | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "Making the update failed" }
   $made = Get-Item "$out\$name"
   @{ version = $Version; name = $name; bytes = $made.Length; sha256 = (Get-FileHash $made -Algorithm SHA256).Hash } | ConvertTo-Json | Set-Content "$out\update.json" -Encoding ASCII
@@ -43,6 +53,8 @@ if (-not $UploadOnly) {
   $packed = @("/resource:$manifest,manifest.json", "/resource:$out\update.json,update.json") + (Get-ChildItem $art | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
   & $csc /nologo /target:winexe /optimize "/out:$setup" "/win32icon:$PSScriptRoot\installer\icon.ico" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll $packed "$PSScriptRoot\installer\Setup.cs" "$PSScriptRoot\installer\Patch.cs" | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+  # What the game reads at start to see whether it is out of date (from the latest release).
+  @{ version = $Version; bytes = $made.Length; setup_bytes = (Get-Item $setup).Length; setup_sha256 = (Get-FileHash $setup -Algorithm SHA256).Hash } | ConvertTo-Json | Set-Content "$out\version.json" -Encoding ASCII
 }
 if ((Get-Content "$out\update.json" -Raw | ConvertFrom-Json).version -ne $Version -or -not (Test-Path $setup)) { throw "No build of $Version to upload" }
 if ($BuildOnly) { Write-Host "Built $setup and $out\$name (not published)"; return }
@@ -55,6 +67,6 @@ if ($missing) {
   gh release create "v$Version" --repo $repo --draft --title "SIDEWAYS $Version" --generate-notes
   if ($LASTEXITCODE -ne 0) { throw "Could not create the release" }
 }
-gh release upload "v$Version" "$out\$name" $setup --repo $repo --clobber
+gh release upload "v$Version" "$out\$name" "$out\version.json" $setup --repo $repo --clobber
 if ($LASTEXITCODE -ne 0) { throw "Upload failed. Run again with -UploadOnly." }
 gh release edit "v$Version" --repo $repo --draft=false --latest
