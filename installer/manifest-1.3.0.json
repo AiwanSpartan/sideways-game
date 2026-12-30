@@ -1,0 +1,270 @@
+{
+    "version":  "1.3.0",
+    "files":  [
+                  {
+                      "path":  "EOSSDK-Win64-Shipping.dll",
+                      "bytes":  19926968,
+                      "sha256":  "B3424FEFC43ACEE976E6E507C3D2AB3CDBE3E73EC55175956F05A6BAF9622C2D",
+                      "parts":  [
+                                    {
+                                        "name":  "part001.gz",
+                                        "bytes":  8482572,
+                                        "raw":  19926968,
+                                        "sha256":  "2BE2E22D3156D632FDE9B604ADF69ADCAD4C4DAE328B4C9C31060CEEA54352B8"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "libeosg.windows.template_release.x86_64.dll",
+                      "bytes":  1609216,
+                      "sha256":  "A08BF8E35830C4D10D47C353CD19C3961E55751215120A9810C9E32B1787B5D0",
+                      "parts":  [
+                                    {
+                                        "name":  "part002.gz",
+                                        "bytes":  522614,
+                                        "raw":  1609216,
+                                        "sha256":  "7CDAE4B8464501378422616D5C683F9969754211B1F64AADEFCA14FB2FFFBB2A"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "libtwovoip.windows.template_release.x86_64.dll",
+                      "bytes":  1707520,
+                      "sha256":  "2C4AC562CEFACEBAD2642ED3EAE0DB0099E1703013329FACAA6601E578CECC8F",
+                      "parts":  [
+                                    {
+                                        "name":  "part003.gz",
+                                        "bytes":  835785,
+                                        "raw":  1707520,
+                                        "sha256":  "C9FE813D43C5CCFCA39B697E31BD46113CF2F74F569A35A7EEBAB9333A10E277"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "radio_aac.windows.x86_64.dll",
+                      "bytes":  186880,
+                      "sha256":  "7FF0D465C35AE81A1006FE45243B19E8199120EF4982CE36D97745D634E9D69E",
+                      "parts":  [
+                                    {
+                                        "name":  "part004.gz",
+                                        "bytes":  83415,
+                                        "raw":  186880,
+                                        "sha256":  "1134A2C38CE51834BE3508A8719AED2B20ADA8FAAFE7A3095B156E09B15490B5"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "SIDEWAYS.exe",
+                      "bytes":  104438784,
+                      "sha256":  "66AC5025A07D4C0C85F0887F1F5AC39E65EDD7F97DC3820C4D9B911DFDCAF0FB",
+                      "parts":  [
+                                    {
+                                        "name":  "part005.gz",
+                                        "bytes":  37495016,
+                                        "raw":  104438784,
+                                        "sha256":  "33747286841E9FA740C2F12A1811BE11DEA49591A41F17A47C5BE5F5058E0313"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "SIDEWAYS.pck",
+                      "bytes":  15946069750,
+                      "sha256":  "9F4A78315DA1953A95F86BE8DAD365BFCA2228D75BC43365DAA12F53D7B2BD99",
+                      "parts":  [
+                                    {
+                                        "name":  "part006.gz",
+                                        "bytes":  401415772,
+                                        "raw":  536870912,
+                                        "sha256":  "26CFA5E8B4E1824DC5CB5A2282C34B46917FF9B4716BF1879A0BE5D9BF13074B"
+                                    },
+                                    {
+                                        "name":  "part007.gz",
+                                        "bytes":  363901456,
+                                        "raw":  536870912,
+                                        "sha256":  "6B7334CAF8BDD901B104689712F8C4594B0463AF855914100E092C68E64834BF"
+                                    },
+                                    {
+                                        "name":  "part008.gz",
+                                        "bytes":  310026379,
+                                        "raw":  536870912,
+                                        "sha256":  "D6976A85EC5ED136A510F3AE73EE5F7FED262550CE20974B2F5218A74D4FDC9B"
+                                    },
+                                    {
+                                        "name":  "part009.gz",
+                                        "bytes":  390849906,
+                                        "raw":  536870912,
+                                        "sha256":  "14F98CAF29D357D672EE505FEB7A069DD750BA8DFCFAA21A1FF258A657B31B69"
+                                    },
+                                    {
+                                        "name":  "part010.gz",
+                                        "bytes":  534828650,
+                                        "raw":  536870912,
+                                        "sha256":  "39F65778EC77862D3165FC1FCC56EBDC2C3AC9D1CD2853A899550A42E54B2E86"
+                                    },
+                                    {
+                                        "name":  "part011.gz",
+                                        "bytes":  535127445,
+                                        "raw":  536870912,
+                                        "sha256":  "420DD8B2C90E3F4243E0B49595E3CC95FB32EB729B54D5F836A19E5D4D881CC1"
+                                    },
+                                    {
+                                        "name":  "part012.gz",
+                                        "bytes":  534287453,
+                                        "raw":  536870912,
+                                        "sha256":  "52DD7A24799BA0BE7494222FBCC18FEF70F47509CF6B9198F176EB26A4CD63FD"
+                                    },
+                                    {
+                                        "name":  "part013.gz",
+                                        "bytes":  534604295,
+                                        "raw":  536870912,
+                                        "sha256":  "89C2459256ADA256D4483D0FC4BC5CA163D15494C813CA3801457ADE3A3BBECE"
+                                    },
+                                    {
+                                        "name":  "part014.gz",
+                                        "bytes":  535299219,
+                                        "raw":  536870912,
+                                        "sha256":  "F50C7E95BE5FE0D5DD820FAC2E644DB0A9DF18C28D4289CDCCB18B5C898EE7AC"
+                                    },
+                                    {
+                                        "name":  "part015.gz",
+                                        "bytes":  535369267,
+                                        "raw":  536870912,
+                                        "sha256":  "A06E6EE0999FD4465FEDDEA0D06985D59D32701E4363C76A0FE445B7B32D8BFF"
+                                    },
+                                    {
+                                        "name":  "part016.gz",
+                                        "bytes":  535169776,
+                                        "raw":  536870912,
+                                        "sha256":  "DA2D17D253B87D0AF98C26A1D14C172EE83A8D6A7887217C3284FD3BAAF63243"
+                                    },
+                                    {
+                                        "name":  "part017.gz",
+                                        "bytes":  535379151,
+                                        "raw":  536870912,
+                                        "sha256":  "DE2BC2F8DB3A90B01347C3D6B24AF63DBE61FEECF372D4B0737738EF5742DE6A"
+                                    },
+                                    {
+                                        "name":  "part018.gz",
+                                        "bytes":  527085111,
+                                        "raw":  536870912,
+                                        "sha256":  "D02E55E4773AC00E1242D19A88F44109C659F6874D98C780BFF2AAC45683641A"
+                                    },
+                                    {
+                                        "name":  "part019.gz",
+                                        "bytes":  530317032,
+                                        "raw":  536870912,
+                                        "sha256":  "D522E58D49485F6069DB733AFAD9B40D6130BD0424A2EDDBC32C96B9EEE6C10C"
+                                    },
+                                    {
+                                        "name":  "part020.gz",
+                                        "bytes":  531162249,
+                                        "raw":  536870912,
+                                        "sha256":  "96A196C8A7074FCD403CA7771553B45A890F08DA250C6FEDCEBC270208A705CB"
+                                    },
+                                    {
+                                        "name":  "part021.gz",
+                                        "bytes":  530323631,
+                                        "raw":  536870912,
+                                        "sha256":  "7919484391B654B5569B291ABB3599A239A94990770B160C67106718F628AC68"
+                                    },
+                                    {
+                                        "name":  "part022.gz",
+                                        "bytes":  527230670,
+                                        "raw":  536870912,
+                                        "sha256":  "0563B00E674500D9C08A5BCA9AB55504861A8BD14609106984109FE95E8BEC61"
+                                    },
+                                    {
+                                        "name":  "part023.gz",
+                                        "bytes":  455382942,
+                                        "raw":  536870912,
+                                        "sha256":  "75D063E3B339CA5D29FE0D4A36E24B5A5652750B695CAEA8A4B33B07B87669C6"
+                                    },
+                                    {
+                                        "name":  "part024.gz",
+                                        "bytes":  536301081,
+                                        "raw":  536870912,
+                                        "sha256":  "2FA818CBDF8D5C983E493400026BFE09C1D2782C0680064104B406E6A744CA21"
+                                    },
+                                    {
+                                        "name":  "part025.gz",
+                                        "bytes":  536235098,
+                                        "raw":  536870912,
+                                        "sha256":  "CB9B8FA5894141FA123E467C7302891894ECBD500429C02A91C613967F870B8E"
+                                    },
+                                    {
+                                        "name":  "part026.gz",
+                                        "bytes":  534715242,
+                                        "raw":  536870912,
+                                        "sha256":  "F32B995FA448EB26DC5C04EA66393DFBB4A42C9AAA90F3099F681A84A3147D3F"
+                                    },
+                                    {
+                                        "name":  "part027.gz",
+                                        "bytes":  532344136,
+                                        "raw":  536870912,
+                                        "sha256":  "D3EB45C15B58F146B0DE7DA0F387AE34EAD0F864B4D3ACB0A89F0122CAD1D5C2"
+                                    },
+                                    {
+                                        "name":  "part028.gz",
+                                        "bytes":  532237264,
+                                        "raw":  536870912,
+                                        "sha256":  "3CF9C179D3235CE11188174EB6FA0F2EEE225E7067FE1DE92A871D8BC3DB8FD9"
+                                    },
+                                    {
+                                        "name":  "part029.gz",
+                                        "bytes":  532567082,
+                                        "raw":  536870912,
+                                        "sha256":  "3E0501C991B03E4EE2B7BF78C825A04E009FC041856B2915766BC4C8132CB8C1"
+                                    },
+                                    {
+                                        "name":  "part030.gz",
+                                        "bytes":  532157785,
+                                        "raw":  536870912,
+                                        "sha256":  "0C84E4A9119A2F4AEE442A6B035CB3D887C2929F6D0EDA6B3C0D4683982644F4"
+                                    },
+                                    {
+                                        "name":  "part031.gz",
+                                        "bytes":  532043384,
+                                        "raw":  536870912,
+                                        "sha256":  "654D5A78FF5344F9BAF66FF367FBBDCCFBBC37BCEAD16D25561FF046568E4432"
+                                    },
+                                    {
+                                        "name":  "part032.gz",
+                                        "bytes":  532556083,
+                                        "raw":  536870912,
+                                        "sha256":  "583905ED4785707D41B5C5F3FBC037FA334BE180CF2C6279A7ACCCF8C38F1E01"
+                                    },
+                                    {
+                                        "name":  "part033.gz",
+                                        "bytes":  533021848,
+                                        "raw":  536870912,
+                                        "sha256":  "CD4FEAB242541AB10F2B62AAE017481A1C1EAF715C095148AD5E562AEAD6CCBD"
+                                    },
+                                    {
+                                        "name":  "part034.gz",
+                                        "bytes":  532777289,
+                                        "raw":  536870912,
+                                        "sha256":  "9756589B7DB92DEEF03276D42E82D5104C9616B07E3255F19240264300D16E0B"
+                                    },
+                                    {
+                                        "name":  "part035.gz",
+                                        "bytes":  364704543,
+                                        "raw":  376813302,
+                                        "sha256":  "0CBA875BFA6E6C32B66B1ECE4277933A688661B86ED30972258944E4F6BEEB25"
+                                    }
+                                ]
+                  },
+                  {
+                      "path":  "xaudio2_9redist.dll",
+                      "bytes":  847440,
+                      "sha256":  "0E01F400BAA09694CACFD2CFBFF0D721C17B56785D2D6E29B6FDD117F70CCC1E",
+                      "parts":  [
+                                    {
+                                        "name":  "part036.gz",
+                                        "bytes":  423582,
+                                        "raw":  847440,
+                                        "sha256":  "D5AC1D7ACAAD0A4E0568D3423A01D04786A423C370C2D2095ABE9EA47B47DABC"
+                                    }
+                                ]
+                  }
+              ]
+}

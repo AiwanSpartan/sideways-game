@@ -17,7 +17,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-class Part { public string name; public long bytes; public long raw; public string sha256; }
+class Part { public string name; public long bytes; public long raw; public string sha256; public string from; }
 class GameFile { public string path; public long bytes; public string sha256; public List<Part> parts = new List<Part>(); }
 
 static class Program {
@@ -49,6 +49,8 @@ class Setup : Form {
     };
 
     string version, baseUrl, dir;
+    Part update;                   // set in a small-update build: the manifest is then the version it starts from
+    bool updating;                 // the game is already here, so only the update is needed
     readonly List<GameFile> files = new List<GameFile>();
     long download, installed;
     Page page = Page.Welcome;
@@ -75,9 +77,10 @@ class Setup : Form {
         baseUrl = "https://github.com/AiwanSpartan/sideways-game/releases/download/v" + version;
         foreach (var a in args) {
             if (a.StartsWith("/dir=")) dir = a.Substring(5);
-            if (a.StartsWith("/base=")) baseUrl = a.Substring(6);
+            if (a.StartsWith("/base=")) { baseUrl = a.Substring(6); if (update != null) update.from = baseUrl; }
             if (a == "/uninstall") { page = Page.Remove; dir = Path.GetDirectoryName(Application.ExecutablePath); }
         }
+        updating = update != null && File.Exists(Path.Combine(dir, Pck.Name));
         LoadArt();
         using (var g = CreateGraphics()) scale = Math.Max(1f, g.DpiX / 96f);
         Text = "SIDEWAYS Setup";
@@ -110,6 +113,11 @@ class Setup : Form {
             }
             files.Add(file); installed += file.bytes;
         }
+        if (Packed("update.json") == null) return;
+        var u = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(new StreamReader(Packed("update.json")).ReadToEnd());
+        version = (string)u["version"];
+        update = new Part { name = (string)u["name"], bytes = Convert.ToInt64(u["bytes"]), sha256 = (string)u["sha256"],
+            from = "https://github.com/AiwanSpartan/sideways-game/releases/download/v" + version };
     }
 
     void LoadArt() {
@@ -194,8 +202,8 @@ class Setup : Form {
         if (page == Page.Welcome) {
             Write(g, "GET SIDEWAYS.", true, 46, Bone, 48, 250);
             Write(g, "Race your mates. Hunt them down. Or just drive them home.", false, 17, Dim, 50, 312);
-            Write(g, "Version " + version + "   \u00B7   " + Bytes(download) + " download   \u00B7   free", false, 14, Heat, 50, 342);
-            Button(g, "install", Resuming() ? "CARRY ON" : "INSTALL", 62, 420, 250, 66, true);
+            Write(g, "Version " + version + "   \u00B7   " + Bytes(Total()) + (updating ? " update" : " download") + "   \u00B7   free", false, 14, Heat, 50, 342);
+            Button(g, "install", updating ? "UPDATE" : Resuming() ? "CARRY ON" : "INSTALL", 62, 420, 250, 66, true);
             Check(g, 56, 510);
             Write(g, "You can stop any time. It carries on where it left off.", false, 13, Dim, 50, 556);
         } else if (page == Page.Working) Progress(g);
@@ -285,9 +293,9 @@ class Setup : Form {
         Checkered(g, x + w - 14, y, 14, 12);
         Car(g, cx, y + 1);
 
-        var line = Bytes(Interlocked.Read(ref done)) + " of " + Bytes(download);
+        var line = Bytes(Interlocked.Read(ref done)) + " of " + Bytes(Total());
         if (step == "get" && !paused && speed > 1000) {
-            double left = (download - Interlocked.Read(ref done)) / speed;
+            double left = (Total() - Interlocked.Read(ref done)) / speed;
             line += "   \u00B7   " + Bytes((long)speed) + "/s   \u00B7   " + (left > 5400 ? (left / 3600).ToString("0.0") + " hours left" : left > 90 ? Math.Ceiling(left / 60) + " min left" : "under 2 min left");
         }
         if (piece > 0) line += "   \u00B7   piece " + piece + " of " + pieces;
@@ -322,7 +330,7 @@ class Setup : Form {
             speed = speed == 0 ? current : speed * 0.75 + current * 0.25;
             speedBytes = d; speedAt = now;
         }
-        double target = download > 0 ? Math.Min(1.0, (double)d / download) : 0;
+        double target = Total() > 0 ? Math.Min(1.0, (double)d / Total()) : 0;
         shownFraction += (target - shownFraction) * 0.2;
     }
 
@@ -360,6 +368,8 @@ class Setup : Form {
     }
 
     // ---------- the work ----------
+    long Total() { return update == null ? download : updating ? update.bytes : download + update.bytes; }
+
     bool Resuming() { return Directory.Exists(Path.Combine(dir, "download")); }
 
     void Begin() {
@@ -380,18 +390,19 @@ class Setup : Form {
         try {
             var temp = Path.Combine(dir, "download");
             Directory.CreateDirectory(temp);
-            var todo = new List<GameFile>();
-            long need = 1300000000L;
-            foreach (var file in files) {
-                if (Same(Path.Combine(dir, file.path), file.bytes, file.sha256)) { foreach (var p in file.parts) Interlocked.Add(ref done, p.bytes); }
-                else { todo.Add(file); need += file.bytes; }
+            // A small update changes the game that is there. Without one to change, fetch the full game first.
+            string patch = null;
+            bool done = false;
+            if (update != null) {
+                patch = Download(update, temp);
+                step = "check";
+                done = Patch.Apply(patch, dir, null);
             }
-            if (todo.Count > 0) {
-                long free = -1;
-                try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dir))).AvailableFreeSpace; } catch { }
-                if (free >= 0 && free < Math.Min(need, installed + 1300000000L)) throw new Exception("Not enough space: " + Bytes(need) + " needed, " + Bytes(free) + " free.");
+            if (!done) {
+                updating = false;
+                FetchGame(temp);
+                if (patch != null && !Patch.Apply(patch, dir, null)) throw new Exception("The update doesn't fit this download. Get the newest SIDEWAYS-Setup.exe.");
             }
-            foreach (var file in todo) Fetch(file, temp);
             step = "finish"; piece = 0;
             Directory.Delete(temp, true);
             Register();
@@ -402,6 +413,21 @@ class Setup : Form {
             error = e.Message;
             BeginInvoke((Action)delegate { page = Page.Error; });
         }
+    }
+
+    void FetchGame(string temp) {
+        var todo = new List<GameFile>();
+        long need = 1300000000L;
+        foreach (var file in files) {
+            if (Same(Path.Combine(dir, file.path), file.bytes, file.sha256)) { foreach (var p in file.parts) Interlocked.Add(ref done, p.bytes); }
+            else { todo.Add(file); need += file.bytes; }
+        }
+        if (todo.Count > 0) {
+            long free = -1;
+            try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dir))).AvailableFreeSpace; } catch { }
+            if (free >= 0 && free < Math.Min(need, installed + 1300000000L)) throw new Exception("Not enough space: " + Bytes(need) + " needed, " + Bytes(free) + " free.");
+        }
+        foreach (var file in todo) Fetch(file, temp);
     }
 
     void Fetch(GameFile file, string temp) {
@@ -458,8 +484,9 @@ class Setup : Form {
                 while (paused && !stopping) Thread.Sleep(200);
                 step = "get";
                 // /base= can also be a folder of pieces, to try a build on the PC that made it.
-                if (Directory.Exists(baseUrl)) { File.Copy(Path.Combine(baseUrl, part.name), path, true); continue; }
-                var request = (HttpWebRequest)WebRequest.Create(baseUrl + "/" + part.name);
+                var folder = part.from ?? baseUrl;
+                if (Directory.Exists(folder)) { File.Copy(Path.Combine(folder, part.name), path, true); continue; }
+                var request = (HttpWebRequest)WebRequest.Create((part.from ?? baseUrl) + "/" + part.name);
                 request.UserAgent = "SIDEWAYS-Setup/" + version;
                 request.Timeout = 30000; request.ReadWriteTimeout = 30000;
                 if (have > 0) request.AddRange(have);
