@@ -227,7 +227,7 @@ main:not(#modes) { max-width: 1040px; margin: 0 auto; padding: 24px; }
 .cast { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 24px; margin-top: 40px; }
 .cast figure { margin: 0; text-align: center; width: min(260px, 44%); transition: transform .3s; }
 .cast figure:hover { transform: translateY(-10px) scale(1.05); }
-.cast img { width: 100%; height: 220px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 14px 14px #0009); }
-.cast figcaption { font-weight: 700; margin-top: 8px; }
+.cast img { width: 100%; height: 160px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 14px 14px #0009); }
+.cast figcaption { position: static; background: none; font-weight: 700; margin-top: 8px; padding: 0; }
 .load { width: min(320px, 70vw); height: 8px; background: #ffffff22; }
 .load i { display: block; height: 100%; width: var(--done, 4%); background: var(--heat); transition: width 1.2s ease-out; }

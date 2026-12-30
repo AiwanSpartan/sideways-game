@@ -22,10 +22,7 @@ show(0);
 
 // New screenshots and videos. Put the files in docs/media/ and list them here; the section stays hidden while empty.
 const trailer = "media/promo.mp4";  // "media/promo.mp4" (poster: media/promo.jpg) or a YouTube video id
-const media = [     // .jpg or .mp4 files
-  ["media/street.jpg", "Dublin"], ["media/bridge.jpg", "Across the Liffey"], ["media/chase.jpg", "Garda chases"],
-  ["media/canyon.jpg", "Canyon"], ["media/loop.jpg", "Loops"], ["media/neon.jpg", "Neon Harbour"],
-];
+const media = [];  // .jpg or .mp4 files
 if (trailer || media.length) $("media").hidden = false;
 if (trailer) {
   const file = trailer.endsWith(".mp4");
@@ -50,8 +47,38 @@ for (const [src, caption] of media) {
 }
 
 // Slideshow of in-game photos and cut-out cars and people. Hidden while both are empty.
-const shots = [];    // ["media/shots/chase.jpg", "Garda chase"]
-const cutouts = [];  // ["media/cut/taxi.webp", "The taxi"] (transparent background)
+const shots = [
+  ["media/shots/gardai_night_chase_taxi.webp", "Night chase on the quays"],
+  ["media/shots/gardai_chase_garda_side.webp", "From the Garda side"],
+  ["media/shots/taxi_beside_luas.webp", "Beside the Luas"],
+  ["media/shots/race_neon_harbour_upside_down.webp", "Neon Harbour, upside down"],
+  ["media/shots/taxi_passenger_hails.webp", "Picking up a fare"],
+  ["media/shots/race_sunset_canyon_jump.webp", "Sunset Canyon"],
+  ["media/shots/gardai_chase_helicopter.webp", "Eyes in the sky"],
+  ["media/shots/taxi_rainy_night.webp", "Rainy night in town"],
+  ["media/shots/tag_tunnel_it.webp", "Tag: you're it"],
+  ["media/shots/race_moonbase_nine.webp", "Moonbase Nine"],
+  ["media/shots/taxi_overtakes_bus.webp", "Past the bus on the quays"],
+  ["media/shots/race_aurora_peak.webp", "Aurora Peak"],
+  ["media/shots/taxi_burnout.webp", "Burnout in the docklands"],
+  ["media/shots/race_wonder_pier_lights.webp", "Wonder Pier"],
+  ["media/shots/taxi_m50_sunset.webp", "The M50 at sunset"],
+  ["media/shots/race_ember_island_chase.webp", "Ember Island"],
+];
+const cutouts = [
+  ["media/cut/taxi_front_right.webp", "The taxi"],
+  ["media/cut/comet_front.webp", "Boxer Six"],
+  ["media/cut/viper_front.webp", "Screaming V10"],
+  ["media/cut/kite_front.webp", "Droptop"],
+  ["media/cut/bolt_front.webp", "Hot Hatch"],
+  ["media/cut/ronin_front.webp", "Countersteer"],
+  ["media/cut/havoc_front.webp", "Big Block"],
+  ["media/cut/dune_front.webp", "Twin Turbo"],
+  ["media/cut/titan_front.webp", "Launch Control"],
+  ["media/cut/garda_car_right.webp", "Garda car"],
+  ["media/cut/garda_motorbike.webp", "Garda bike"],
+  ["media/cut/bus.webp", "The bus"],
+];
 if (shots.length || cutouts.length) $("shots").hidden = false;
 const picture = ([src, caption]) => {
   const figure = document.createElement("figure"), img = new Image(), text = document.createElement("figcaption");
