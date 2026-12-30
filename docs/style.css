@@ -236,3 +236,14 @@ main:not(#modes) { max-width: 1040px; margin: 0 auto; padding: 24px; }
 .cast figcaption { position: static; background: none; font-weight: 700; margin-top: 8px; padding: 0; }
 .load { width: min(320px, 70vw); height: 8px; background: #ffffff22; }
 .load i { display: block; height: 100%; width: var(--done, 4%); background: var(--heat); transition: width 1.2s ease-out; }
+/* What to click when the browser or Windows warns about a new app. */
+.hero-bar { position: relative; z-index: 3; }
+.warn { margin: 10px 0 0 auto; max-width: 440px; font-size: .86rem; text-align: left; }
+.warn summary { cursor: pointer; color: var(--bone); font-weight: 700; text-align: right; }
+.warn summary u { color: var(--heat); }
+.warn[open] { background: var(--soft); padding: 12px 14px; }
+.warn p { margin: 10px 0 0; color: var(--dim); }
+.warn ol { margin: 10px 0 0; padding-left: 20px; }
+.warn li { margin: 8px 0; line-height: 1.8; }
+.warn kbd { display: inline-block; padding: 0 9px; border: 1px solid #f3f4f266; border-radius: 4px; background: var(--ink); font: inherit; font-weight: 700; white-space: nowrap; }
+@media (max-width: 800px) { .warn { margin-inline: auto; } .warn summary { text-align: center; } }
