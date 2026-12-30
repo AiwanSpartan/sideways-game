@@ -79,7 +79,7 @@
   <h2 class="title reveal">Drive the <em>canyon</em></h2>
   <p class="sub reveal">Three laps of Sunset Canyon against two rivals, with the game's own track, cars and sounds. A lighter version of the real thing.</p>
   <div class="stage reveal" id="stage" tabindex="0" aria-label="Driving demo">
-    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, C for cockpit view, R to restart</p><small>About 6 MB, sound on</small></div>
+    <div class="cover" id="cover"><button class="btn big" id="start" type="button">Start engine</button><p>Arrows or WASD to drive, Space to drift, C for cockpit view, R to restart</p><div class="load" id="load" hidden><i></i></div><small>About 6 MB, sound on</small></div>
     <div class="hud" id="hud" hidden>
       <div class="corner"><b id="place">1</b><span>/3</span><div>Lap <b id="lapno">1</b>/3</div></div>
       <div class="times"><b id="lap">0.00</b><span>Best <span id="best">--</span></span></div>
@@ -124,6 +124,13 @@
     <p>Voices: AI voices made with Google Gemini.</p>
   </details>
   <div class="gallery" id="gallery"></div>
+</section>
+
+<section id="shots" hidden>
+  <h2 class="title reveal">Caught <em>in the act</em></h2>
+  <div class="reel reveal" id="reel" tabindex="0" aria-label="Pictures from the game"></div>
+  <div class="reel-nav"><button class="btn" id="prev" type="button" aria-label="Previous picture">&#8592;</button><button class="btn" id="next" type="button" aria-label="Next picture">&#8594;</button></div>
+  <div class="cast" id="cast"></div>
 </section>
 
 <section id="friends">

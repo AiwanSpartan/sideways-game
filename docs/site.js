@@ -49,6 +49,34 @@ for (const [src, caption] of media) {
   $("gallery").append(figure);
 }
 
+// Slideshow of in-game photos and cut-out cars and people. Hidden while both are empty.
+const shots = [];    // ["media/shots/chase.jpg", "Garda chase"]
+const cutouts = [];  // ["media/cut/taxi.webp", "The taxi"] (transparent background)
+if (shots.length || cutouts.length) $("shots").hidden = false;
+const picture = ([src, caption]) => {
+  const figure = document.createElement("figure"), img = new Image(), text = document.createElement("figcaption");
+  img.src = src; img.alt = caption; img.loading = "lazy"; img.decoding = "async";
+  text.textContent = caption;
+  figure.append(img, text);
+  return figure;
+};
+$("reel").append(...shots.map(picture));
+$("cast").append(...cutouts.map(picture));
+$("reel").hidden = document.querySelector(".reel-nav").hidden = !shots.length;
+const turn = by => {
+  const reel = $("reel"), width = reel.firstElementChild.offsetWidth + 16;
+  const end = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 4;
+  reel.scrollTo({ left: by > 0 && end ? 0 : reel.scrollLeft + by * width, behavior: calm ? "auto" : "smooth" });
+};
+$("prev").addEventListener("click", () => turn(-1));
+$("next").addEventListener("click", () => turn(1));
+// The slideshow moves by itself while it is on screen and nobody is touching it.
+if (!calm && shots.length) {
+  let seen = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.5 }).observe($("reel"));
+  setInterval(() => { if (seen && !$("reel").matches(":hover, :focus-within")) turn(1); }, 4500);
+}
+
 // Headings arrive letter by letter.
 for (const title of document.querySelectorAll(".title")) {
   let i = 0;
@@ -193,10 +221,12 @@ start.addEventListener("click", async () => {
   start.disabled = true; start.textContent = "Loading…";
   try {
     const { createDemo } = await import("./demo.js");
-    demo = await createDemo(stage, hud, text => { start.textContent = text; });
+    let steps = 0;
+    $("load").hidden = false;
+    demo = await createDemo(stage, hud, text => { start.textContent = text; $("load").style.setProperty("--done", [15, 55, 85][steps++] + "%"); });
   } catch (err) {
     console.error(err);
-    start.textContent = "Couldn't load. Try again"; start.disabled = false;
+    start.textContent = "Couldn't load. Try again"; start.disabled = false; $("load").hidden = true;
     return;
   }
   demo.sound().catch(err => console.warn(err));
